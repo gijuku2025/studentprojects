@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Market Quest: Smart Shopper Challenge</title>
+<style>
+:root{--ink:#203047;--muted:#65748b;--paper:#fffdf7;--blue:#3978c6;--teal:#22a699;--gold:#f2b84b;--pink:#ed7790;--line:#dce4ee;--shadow:0 12px 32px #20304718}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#e8f3ff,#f8f1ff 55%,#fff6e6);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);min-height:100vh}
+button,select{font:inherit}button{cursor:pointer;border:0;border-radius:13px;padding:11px 16px;font-weight:750;background:var(--blue);color:white;box-shadow:0 4px 0 #24548f;transition:.15s}button:hover{filter:brightness(1.06);transform:translateY(-1px)}button:active{transform:translateY(2px);box-shadow:none}button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.secondary{background:#edf3fa;color:var(--ink);box-shadow:0 4px 0 #cbd7e5}.good{background:var(--teal);box-shadow:0 4px 0 #13776f}.gold{background:var(--gold);color:#4b3510;box-shadow:0 4px 0 #c58d26}.danger{background:var(--pink);box-shadow:0 4px 0 #bd536c}
+.wrap{max-width:1120px;margin:auto;padding:20px}.top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:18px}.brand{display:flex;align-items:center;gap:12px}.logo{width:48px;height:48px;border-radius:15px;background:#fff;display:grid;place-items:center;font-size:27px;box-shadow:var(--shadow)}h1{font-size:clamp(22px,4vw,34px);margin:0}.sub{color:var(--muted);font-size:13px}.hud{display:flex;gap:9px;flex-wrap:wrap}.pill{background:#fff;padding:9px 13px;border-radius:999px;font-weight:800;box-shadow:var(--shadow);font-size:14px}
+.panel{background:var(--paper);border:1px solid #fff;border-radius:24px;padding:clamp(18px,3vw,30px);box-shadow:var(--shadow)}.hero{display:grid;grid-template-columns:1.2fr .8fr;gap:22px;align-items:center}.heroArt{background:linear-gradient(145deg,#dff7f1,#e7edff);border-radius:22px;min-height:230px;display:grid;place-items:center;font-size:clamp(65px,12vw,115px);position:relative;overflow:hidden}.heroArt:after{content:"";position:absolute;width:230px;height:230px;border:2px dashed #6a9fc655;border-radius:50%}.hero h2{font-size:clamp(26px,4vw,42px);line-height:1.1;margin:0 0 12px}.hero p{color:var(--muted);line-height:1.6}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.modes{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:18px 0}.mode{padding:14px;border:2px solid var(--line);border-radius:16px;background:#fff;cursor:pointer;text-align:left;color:var(--ink);box-shadow:none}.mode.active{border-color:var(--blue);background:#edf5ff}.mode b{display:block;margin-bottom:3px}.mode small{color:var(--muted)}
+.map{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:18px}.stage{background:#fff;border:2px solid var(--line);border-radius:18px;padding:14px;text-align:center;cursor:pointer;box-shadow:none;color:var(--ink)}.stage .emoji{font-size:30px}.stage.locked{opacity:.48;cursor:not-allowed}.stage.done{border-color:var(--teal);background:#effbf8}
+.gamegrid{display:grid;grid-template-columns:1fr 300px;gap:16px}.gameMain{min-width:0}.side{display:flex;flex-direction:column;gap:12px}.progress{height:10px;background:#e8edf4;border-radius:99px;overflow:hidden;margin:10px 0 18px}.progress span{display:block;height:100%;background:linear-gradient(90deg,var(--teal),#8bd8bd);width:0;transition:width .3s}
+.tag{display:inline-block;padding:5px 9px;border-radius:99px;background:#eaf2ff;color:#315f9c;font-size:12px;font-weight:800}.question{font-size:clamp(19px,3vw,25px);font-weight:850;margin:10px 0}.story{background:#f0f7ff;border-left:5px solid var(--blue);padding:14px;border-radius:12px;line-height:1.55;margin:14px 0}.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}.choice{background:#fff;color:var(--ink);box-shadow:none;border:2px solid var(--line);text-align:left;min-height:76px;display:flex;align-items:center;gap:12px}.choice .pic{font-size:30px;min-width:40px;text-align:center}.choice.selected{border-color:var(--blue);background:#eff6ff}.choice.correct{border-color:var(--teal);background:#edfbf7}.choice.wrong{border-color:var(--pink);background:#fff0f3}
+.feedback{margin-top:14px;padding:13px;border-radius:13px;font-weight:700;line-height:1.45}.feedback.ok{background:#e7f8f2;color:#12695f}.feedback.no{background:#fff0f2;color:#9c3f56}
+.infoBox{padding:14px;background:#fff;border:1px solid var(--line);border-radius:16px}.infoBox h3{margin:0 0 8px;font-size:16px}.infoBox p{margin:0;color:var(--muted);font-size:14px;line-height:1.5}.mini{font-size:13px;color:var(--muted)}.timerbar{height:9px;background:#f0e8d9;border-radius:99px;overflow:hidden}.timerbar span{display:block;height:100%;background:var(--gold);width:100%}
+.matchCols{display:grid;grid-template-columns:1fr 1fr;gap:12px}.matchItem{width:100%;min-height:70px;background:#fff;color:var(--ink);box-shadow:none;border:2px solid var(--line);text-align:left;display:flex;gap:10px;align-items:center}.matchItem.sel{border-color:var(--blue);background:#edf5ff}.matchItem.matched{border-color:var(--teal);background:#effbf7;opacity:.8}.matchItem .pic{font-size:27px}
+.graph{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px;margin:14px 0}.graph svg{width:100%;height:auto;max-height:250px}.eventBtns{display:flex;gap:8px;flex-wrap:wrap}
+.modal{text-align:center}.bigEmoji{font-size:72px}.hidden{display:none!important}.footer{margin:18px 0;text-align:center;color:var(--muted);font-size:12px}
+@media(max-width:780px){.hero,.gamegrid{grid-template-columns:1fr}.side{display:grid;grid-template-columns:repeat(2,1fr)}.map{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:480px){.wrap{padding:12px}.top{align-items:flex-start;flex-direction:column}.modes,.cards,.matchCols{grid-template-columns:1fr}.side{grid-template-columns:1fr}.panel{border-radius:18px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+ <div class="brand"><div class="logo">🛍️</div><div><h1>Market Quest</h1><div class="sub">Smart Shopper Challenge · Civics learning game</div></div></div>
+ <div class="hud"><div class="pill">⭐ <span id="topScore">0</span></div><div class="pill">🏅 <span id="topBadges">0</span></div><button class="secondary" id="soundBtn" aria-label="Toggle sound">🔊 Sound on</button></div>
+</header>
+<main id="home" class="panel">
+ <div class="hero">
+  <div><span class="tag">LEARN · MATCH · DECIDE</span><h2>Can you become a<br>Market Master?</h2>
+   <p>Travel through different places, learn how to shop wisely, and discover how supply and demand affect prices. Match words, read short situations, and make smart choices!</p>
+   <div class="row"><button id="startBtn">Start adventure 🚀</button><button class="secondary" id="howBtn">How to play</button></div>
+  </div>
+  <div class="heroArt" aria-label="Shopping basket and friendly characters">🧺 🧑‍🌾 🧑‍💼</div>
+ </div>
+ <div class="modes" id="modes">
+  <button class="mode active" data-mode="score"><b>⭐ High Score</b><small>Earn as many points as you can.</small></button>
+  <button class="mode" data-mode="levels"><b>🗺️ Complete All Levels</b><small>Finish every place on the map.</small></button>
+  <button class="mode" data-mode="time"><b>⏱️ Beat the Clock</b><small>Finish before 3 minutes run out.</small></button>
+  <button class="mode" data-mode="mission"><b>🎯 Mission Mode</b><small>Complete the special shopping mission.</small></button>
+ </div>
+ <div class="infoBox"><h3>Choose your adventure</h3><p>Each stage has a different challenge. Correct answers earn points. The final stage is a boss challenge against the Price Dragon!</p></div>
+ <h3>🗺️ Places to explore</h3><div class="map" id="homeMap"></div>
+</main>
+<section id="game" class="hidden">
+ <div class="gamegrid">
+  <div class="panel gameMain">
+   <div class="row" style="justify-content:space-between"><div><span class="tag" id="stageTag">STAGE 1</span><div class="question" id="stageTitle">Market Street</div></div><div class="pill">⭐ <span id="score">0</span></div></div>
+   <div class="progress"><span id="progressFill"></span></div>
+   <div id="playArea"></div>
+   <div id="feedback" class="feedback hidden" role="status"></div>
+   <div class="row" style="justify-content:space-between;margin-top:18px"><button class="secondary" id="exitBtn">← Map</button><button id="nextBtn" class="hidden">Continue →</button></div>
+  </div>
+  <aside class="side">
+   <div class="infoBox"><h3>🧑‍🏫 Guide: Mina</h3><p id="guideText">A good shopper compares choices before buying.</p></div>
+   <div class="infoBox"><h3>🏆 Your goal</h3><p id="goalText">Collect points and learn smart shopping skills.</p></div>
+   <div class="infoBox"><h3>⏱️ Time</h3><div class="timerbar"><span id="timerFill"></span></div><p id="timerText" class="mini">No time limit</p></div>
+   <div class="infoBox"><h3>🎒 Skills learned</h3><p id="skillsText">Needs · Wants · Price · Quality · Supply · Demand</p></div>
+  </aside>
+ </div>
+</section>
+<section id="end" class="panel hidden modal">
+ <div class="bigEmoji" id="endEmoji">🏆</div><h2 id="endTitle">Market Master!</h2><p id="endText"></p><div class="pill" style="display:inline-block;margin:12px">Final score: ⭐ <span id="finalScore">0</span></div><div class="row" style="justify-content:center;margin-top:15px"><button id="replayBtn">Play again</button><button class="secondary" id="mapBtn">Back to map</button></div>
+</section>
+<div class="footer">Market Quest · A classroom practice game · No purchases or personal information needed</div>
+</div>
+<script>
+(()=> {
+const $=id=>document.getElementById(id);
+const stages=[
+ {name:"Market Street",place:"🏬",guide:"Mina says: Think about what you need before you buy.",skill:"Needs · Wants · Smart choices",type:"match",
+  pairs:[["Need","Something important for daily life.","🥪"],["Want","Something nice to have, but not necessary.","🎮"],["Budget","The money you can spend.","👛"],["Compare","Look at two or more choices.","⚖️"]]},
+ {name:"Quality Corner",place:"🧵",guide:"Ken says: The cheapest item is not always the best value.",skill:"Quality · Price · Information",type:"decision",
+  story:"You need a school umbrella. One costs ¥500 but feels weak. Another costs ¥900 and has a strong frame and a warranty. You have enough money for either one.",
+  q:"What is the smartest choice?",opts:[["Buy the ¥500 umbrella without checking it.","🛒"],["Check quality and warranty, then choose the one that fits your needs.","🔍"],["Buy both umbrellas.","☂️"]],correct:1,why:"Good shoppers compare price, quality, and useful information. The lowest price is not always the best value."},
+ {name:"The Online Shop",place:"📱",guide:"A careful shopper checks details and stays safe online.",skill:"Consumer rights · Safe shopping",type:"quiz",
+  story:"A website shows a toy for a very low price. The seller has no clear contact details and many reviews say the item never arrived.",
+  q:"What should you do?",opts:[["Buy it quickly before the sale ends.","⚡"],["Check the seller and reviews, and avoid the risky shop.","🛡️"],["Share your password with the seller.","🔑"]],correct:1,why:"Check seller information, reviews, total cost, and return rules. Do not share passwords or personal information."},
+ {name:"Farmers' Field",place:"🌾",guide:"Supply means how much sellers can offer. Demand means how much buyers want.",skill:"Supply · Demand",type:"supply",
+  story:"A long dry spell damages the strawberry crop. Many people still want strawberries, but farmers have fewer to sell.",
+  q:"What is likely to happen to the price of strawberries?",opts:[["The price may rise because supply falls.","📈"],["The price must fall because supply falls.","📉"],["Supply and demand do not matter.","🤷"]],correct:0,why:"When supply falls and demand stays about the same, there are fewer items for buyers. The price often rises."},
+ {name:"Festival Square",place:"🎪",guide:"A sudden change in buyers or sellers can change market prices.",skill:"Demand · Supply changes",type:"scenario",
+  scenarios:[
+   {event:"A famous singer visits town. Many more people want the singer's concert T-shirts, but the number of shirts stays the same.",q:"What happens to demand?",opts:[["Demand increases.","📈"],["Demand decreases.","📉"],["Supply disappears.","🫥"]],correct:0,why:"More people want the same product, so demand increases. The price may rise."},
+   {event:"A new factory makes many more bicycles. The number of people who want bicycles stays the same.",q:"What happens to supply?",opts:[["Supply increases.","📦"],["Supply decreases.","📉"],["Demand doubles.","👥"]],correct:0,why:"More bicycles are available, so supply increases. This can put downward pressure on price."}
+  ]},
+ {name:"The Town Council",place:"🏛️",guide:"Consumer choices can affect businesses and the environment.",skill:"Responsible consumption",type:"decision",
+  story:"You want a new notebook. One is very cheap but has lots of plastic packaging. Another is made with recycled paper and has little packaging. Both work well.",
+  q:"Which choice shows responsible consumption?",opts:[["Think about quality, need, and environmental impact before choosing.","🌱"],["Buy the most items because they are cheap.","🛍️"],["Throw away your old notebooks even if pages are left.","🗑️"]],correct:0,why:"Responsible consumers think about needs, quality, waste, and the environment—not only price."},
+ {name:"Price Dragon's Castle",place:"🐉",guide:"Boss round! Use everything you learned about consumers and markets.",skill:"Final challenge · All skills",type:"boss",
+  questions:[
+   {q:"A flood damages rice fields. Demand stays the same. What is likely?",opts:["Supply falls and price may rise.","Supply rises and price must fall.","Demand becomes zero."],correct:0,why:"A smaller harvest means lower supply. If demand stays steady, prices often rise."},
+   {q:"You are choosing headphones. What should you compare?",opts:["Only the color.","Price, quality, features, and whether you need them.","Only the most expensive one."],correct:1,why:"Compare useful information and your needs before spending."},
+   {q:"A popular game becomes a trend. Many more people want it. What changes?",opts:["Demand increases.","Supply always becomes zero.","Demand decreases."],correct:0,why:"When more buyers want a product, demand increases."},
+   {q:"What is a budget?",opts:["A plan for how to use your money.","A shop's logo.","The number of products in a factory."],correct:0,why:"A budget helps you plan spending and avoid spending more than you can afford."}
+  ]}
+];
+let mode="score",score=0,stageIndex=0,questionIndex=0,selected=null,matched=[],timer=null,musicTimer=null,timeLeft=180,sound=true,audioCtx=null,completed=new Set(),missionCount=0,gameActive=false;
+const totalStages=stages.length;
+function updateHud(){$("topScore").textContent=score;$("score").textContent=score;$("topBadges").textContent=completed.size;}
+function renderMap(target){
+ target.innerHTML="";
+ stages.forEach((s,i)=>{let b=document.createElement("button");b.className="stage "+(completed.has(i)?"done":"")+(i>0&&!completed.has(i-1)?" locked":"");b.innerHTML=`<div class="emoji">${s.place}</div><b>${i+1}. ${s.name}</b><div class="mini">${completed.has(i)?"✓ Complete":i===0||completed.has(i-1)?"Ready":"🔒 Locked"}</div>`;b.disabled=i>0&&!completed.has(i-1);b.onclick=()=>startStage(i);target.appendChild(b)});
+}
+function show(view){["home","game","end"].forEach(x=>$(x).classList.toggle("hidden",x!==view));}
+function playTone(freq=600,dur=.12,type="sine"){if(!sound)return;try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();let o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(.06,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+dur);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+dur)}catch(e){}}
+function musicTick(){if(!sound||!gameActive)return;playTone([262,330,392,330,294,349,440,349][Math.floor(Math.random()*8)],.22,"triangle")}\nfunction startMusic(){clearInterval(musicTimer);musicTimer=setInterval(musicTick,620)}
+function startTimer(){clearInterval(timer);if(mode!=="time"){$("timerText").textContent="No time limit";$("timerFill").style.width="100%";return}timeLeft=180;updateTimer();timer=setInterval(()=>{timeLeft--;updateTimer();if(timeLeft<=0){clearInterval(timer);finish(false,"Time is up!");}},1000)}
+function updateTimer(){$("timerText").textContent=Math.floor(timeLeft/60)+":"+String(timeLeft%60).padStart(2,"0");$("timerFill").style.width=(timeLeft/180*100)+"%";}
+function startGame(){score=0;stageIndex=0;questionIndex=0;completed.clear();missionCount=0;gameActive=true;updateHud();startTimer();startMusic();startStage(0);}
+function startStage(i){if(i>0&&!completed.has(i-1))return;stageIndex=i;questionIndex=0;matched=[];selected=null;show("game");renderStage();}
+function renderStage(){
+ const s=stages[stageIndex];$("stageTag").textContent=`STAGE ${stageIndex+1} / ${totalStages}`;$("stageTitle").textContent=s.place+" "+s.name;$("guideText").textContent=s.guide;$("skillsText").textContent=s.skill;$("goalText").textContent=mode==="mission"?"Mission: make careful choices and earn 100 points.":mode==="time"?"Finish all stages before the timer reaches zero.":mode==="levels"?"Complete all places and defeat the final boss.":"Earn points for every correct answer.";
+ $("progressFill").style.width=(completed.size/totalStages*100)+"%";$("feedback").classList.add("hidden");$("nextBtn").classList.add("hidden");$("playArea").innerHTML="";
+ if(s.type==="match")renderMatch(s);else if(s.type==="decision"||s.type==="quiz"||s.type==="supply")renderQuestion(s,s.story,s.q,s.opts,s.correct,s.why);else if(s.type==="scenario")renderScenario(s);else renderBoss(s);
+ updateHud();
+}
+function setFeedback(ok,msg){let f=$("feedback");f.className="feedback "+(ok?"ok":"no");f.textContent=(ok?"✓ ":"↻ ")+msg;f.classList.remove("hidden");}
+function award(ok,why){if(ok){score+=10;missionCount++;playTone(760,.16);setFeedback(true,why+"  +10 points!")}else{playTone(180,.22,"sawtooth");setFeedback(false,why+" Try the next one carefully.");}updateHud();}
+function renderMatch(s){
+ $("playArea").innerHTML=`<div class="story">Match each word on the left with its meaning on the right. Tap one card in each column.</div><div class="matchCols"><div id="terms"></div><div id="defs"></div></div><p class="mini">Matched pairs: <b id="matchCount">0</b> / ${s.pairs.length}</p>`;
+ let terms=s.pairs.map((p,i)=>({i,text:p[0],emoji:p[2]})),defs=s.pairs.map((p,i)=>({i,text:p[1]})).sort(()=>Math.random()-.5);
+ terms.forEach(x=>{let b=document.createElement("button");b.className="matchItem";b.innerHTML=`<span class="pic">${x.emoji}</span><b>${x.text}</b>`;b.dataset.id=x.i;b.onclick=()=>pickMatch(b,"term",x.i);$("terms").appendChild(b)});
+ defs.forEach(x=>{let b=document.createElement("button");b.className="matchItem";b.innerHTML=`<span class="pic">💡</span><span>${x.text}</span>`;b.dataset.id=x.i;b.onclick=()=>pickMatch(b,"def",x.i);$("defs").appendChild(b)});
+}
+let chosenTerm=null,chosenDef=null;
+function pickMatch(btn,type,id){if(btn.classList.contains("matched"))return;document.querySelectorAll("#terms .matchItem,#defs .matchItem").forEach(x=>x.classList.remove("sel"));btn.classList.add("sel");if(type==="term")chosenTerm={id,btn};else chosenDef={id,btn};if(chosenTerm&&chosenDef){if(chosenTerm.id===chosenDef.id){chosenTerm.btn.classList.add("matched");chosenDef.btn.classList.add("matched");chosenTerm.btn.disabled=chosenDef.btn.disabled=true;matched.push(id);score+=10;playTone(800,.12);$("matchCount").textContent=matched.length;updateHud();}else{playTone(220,.14);chosenTerm.btn.classList.add("wrong");chosenDef.btn.classList.add("wrong");setTimeout(()=>{chosenTerm?.btn.classList.remove("wrong");chosenDef?.btn.classList.remove("wrong")},450)}chosenTerm=null;chosenDef=null;if(matched.length===stages[0].pairs.length){setFeedback(true,"Great matching! You know the basic shopping words. +"+(matched.length*10)+" points!");stageComplete();}}}
+function renderQuestion(s,story,q,opts,correct,why){$("playArea").innerHTML=`<div class="story">${story}</div><div class="question">${q}</div><div class="cards" id="choices"></div>`;opts.forEach((o,i)=>{let b=document.createElement("button");b.className="choice";b.innerHTML=`<span class="pic">${o[1]}</span><span>${o[0]}</span>`;b.onclick=()=>answer(i,correct,why);$("choices").appendChild(b)});}
+function answer(i,correct,why){let buttons=[...$("choices").children];buttons.forEach((b,j)=>{b.disabled=true;if(j===correct)b.classList.add("correct");if(j===i&&i!==correct)b.classList.add("wrong")});award(i===correct,why);if(i!==correct)score=Math.max(0,score-2);updateHud();stageComplete();}
+function renderScenario(s){let sc=s.scenarios[questionIndex];$("playArea").innerHTML=`<div class="story">${sc.event}</div><div class="question">${sc.q}</div><div class="cards" id="choices"></div>`;sc.opts.forEach((o,i)=>{let b=document.createElement("button");b.className="choice";b.innerHTML=`<span class="pic">${o[1]}</span><span>${o[0]}</span>`;b.onclick=()=>{[...$("choices").children].forEach(x=>x.disabled=true);award(i===sc.correct,sc.why);if(i!==sc.correct)score=Math.max(0,score-2);updateHud();questionIndex++;if(questionIndex<s.scenarios.length){$("nextBtn").textContent="Next situation →";$("nextBtn").classList.remove("hidden");$("nextBtn").onclick=()=>renderStageQuestionScenario(s)}else stageComplete()};$("choices").appendChild(b)});}
+function renderStageQuestionScenario(s){$("feedback").classList.add("hidden");$("nextBtn").classList.add("hidden");renderScenario(s);}
+function renderBoss(s){let q=s.questions[questionIndex];$("playArea").innerHTML=`<div class="story">🐉 The Price Dragon guards the castle! Answer all four questions to win. <b>Challenge ${questionIndex+1} of ${s.questions.length}</b></div><div class="question">${q.q}</div><div class="cards" id="choices"></div>`;q.opts.forEach((o,i)=>{let b=document.createElement("button");b.className="choice";b.innerHTML=`<span class="pic">${["🅰️","🅱️","🆎"][i]}</span><span>${o}</span>`;b.onclick=()=>{[...$("choices").children].forEach(x=>x.disabled=true);award(i===q.correct,q.why);if(i!==q.correct)score=Math.max(0,score-2);updateHud();questionIndex++;if(questionIndex<s.questions.length){$("nextBtn").textContent="Next boss question →";$("nextBtn").classList.remove("hidden");$("nextBtn").onclick=()=>renderBoss(s)}else stageComplete()};$("choices").appendChild(b)});}
+function stageComplete(){completed.add(stageIndex);$("progressFill").style.width=(completed.size/totalStages*100)+"%";$("nextBtn").classList.remove("hidden");$("nextBtn").textContent=stageIndex===totalStages-1?"See results 🏆":"Next place →";$("nextBtn").onclick=()=>{if(stageIndex===totalStages-1)finish(true);else startStage(stageIndex+1)};updateHud();}
+function finish(won,reason="You completed the adventure!"){clearInterval(timer);clearInterval(musicTimer);gameActive=false;let success=won;if(mode==="score")success=won&&score>=100;if(mode==="mission")success=won&&score>=100;$("endEmoji").textContent=success?"🏆":"📘";$("endTitle").textContent=success?"Market Master!":"Adventure complete!";let goal=mode==="score"?"High Score goal: earn at least 100 points.":mode==="levels"?"Level goal: complete every place on the map.":mode==="time"?"Time goal: finish all levels before the clock runs out.":"Mission goal: earn at least 100 points by making smart choices."; $("endText").textContent=reason+" "+goal+" You completed "+completed.size+" of "+totalStages+" stages. "+(success?"Great work—keep making thoughtful shopping decisions!":"Play again and try to reach your chosen goal.");$("finalScore").textContent=score;}
+function showHow(){alert("HOW TO PLAY\\n\\n1. Choose a winning style.\\n2. Visit each place on the map in order.\\n3. Match words, read situations, and choose the best answer.\\n4. Correct answers earn 10 points. A wrong answer may cost 2 points.\\n5. Beat the Price Dragon in the final stage!\\n\\nHigh Score: aim for points.\\nComplete All Levels: finish every stage.\\nBeat the Clock: finish within 3 minutes.\\nMission: make careful choices and earn 100 points.\\n\\nSound uses your browser's built-in audio.");}
+$("startBtn").onclick=()=>{show("game");startGame()};$("howBtn").onclick=showHow;$("exitBtn").onclick=()=>{clearInterval(timer);clearInterval(musicTimer);gameActive=false;show("home");renderMap($("homeMap"))};$("replayBtn").onclick=()=>startGame();$("mapBtn").onclick=()=>{show("home");renderMap($("homeMap"))};
+$("soundBtn").onclick=()=>{sound=!sound;$("soundBtn").textContent=sound?"🔊 Sound on":"🔇 Sound off";if(sound&&gameActive)startMusic();else clearInterval(musicTimer);};
+document.querySelectorAll(".mode").forEach(b=>b.onclick=()=>{document.querySelectorAll(".mode").forEach(x=>x.classList.remove("active"));b.classList.add("active");mode=b.dataset.mode;});
+renderMap($("homeMap"));updateHud();
+})();
+</script>
+</body>
+</html>

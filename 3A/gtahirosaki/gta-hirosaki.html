@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Grand Theft Auto in Hirosaki City</title>
+<meta name="claude:search" content="An educational life-simulation game set in Hirosaki City, Japan. Players control a third-person 3D avatar in animated scenes for each situation, choose or type what to do in conflicts and money problems, and try to avoid crime and arrest. Teaches Japanese criminal law and the judiciary for civics class, with many endings and on-demand Japanese translation. Similar to a text-based Game of Life with a crime-risk meter.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bungee&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f1ea;--card:#fff;--ink:#1d1d1f;--mut:#6b6b70;--line:#d9d4c7;--acc:#c0392b;--ok:#2e8b57;--map:#e8e2cf;--road:#fff;--water:#9ec9e2;--park:#b9d8a3;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17181b;--card:#222428;--ink:#ececec;--mut:#a0a0a8;--line:#3a3c42;--acc:#ff6b5b;--ok:#4cc38a;--map:#2b2d31;--road:#44474e;--water:#27506a;--park:#2f4a2c}}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Poppins,system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:720px;margin:0 auto;padding:14px}
+h1{font-size:20px;margin:4px 0 2px}
+.sub{color:var(--mut);font-size:13px;margin-bottom:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+svg{width:100%;height:auto;display:block;border-radius:10px;background:var(--map)}
+#c3>canvas:not(#mm){display:block;width:100%!important;height:auto!important;border-radius:10px}
+#pl{transition:transform 1.2s ease-in-out}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px}
+.st small{display:flex;justify-content:space-between;color:var(--mut)}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;transition:width .5s}
+.day{font-weight:700;color:var(--acc)}
+button{font:inherit;cursor:pointer}
+.ch{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px}
+.ch:hover{border-color:var(--acc)}
+.row{display:flex;gap:8px;margin-top:8px}
+input{flex:1;font:inherit;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-width:0}
+.go{padding:10px 16px;border:0;border-radius:8px;background:var(--acc);color:#fff;font-weight:600}
+.law{border-left:4px solid var(--acc);padding:6px 10px;margin-top:10px;background:var(--bg);font-size:14px}
+.end{text-align:center}
+.end h2{margin:4px 0}
+#js{position:absolute;left:14px;bottom:14px;width:96px;height:96px;border-radius:50%;background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.55);z-index:2;touch-action:none}#js i{position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-20px;border-radius:50%;background:rgba(255,255,255,.75);pointer-events:none}#mm{position:absolute;top:8px;right:8px;width:84px!important;height:84px!important;z-index:2;border-radius:50%;background:rgba(0,0,0,.45);border:2px solid rgba(255,255,255,.5);pointer-events:none}
+.jp{color:var(--mut);font-size:13px;margin:2px 0 8px}
+.trb{font:inherit;font-size:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:14px;padding:3px 10px;margin:2px 0 6px}
+#drv{position:absolute;right:14px;bottom:80px;z-index:2;padding:10px 16px;border:0;border-radius:24px;background:#fff;color:#111;font:700 15px Poppins,sans-serif}
+#xb{position:absolute;right:14px;bottom:136px;z-index:2;padding:10px 16px;border:0;border-radius:24px;background:#2ecc71;color:#111;font:700 14px Poppins,sans-serif}#spd{position:absolute;left:10px;top:30px;z-index:2;background:rgba(0,0,0,.6);color:#fff;padding:4px 10px;border-radius:10px;font:700 16px Poppins,sans-serif}#toast{position:absolute;left:10px;right:10px;top:100px;z-index:3;background:rgba(0,0,0,.75);color:#fff;padding:8px 12px;border-radius:12px;font-size:12px;pointer-events:none;text-align:center}
+#tk{position:absolute;right:14px;bottom:18px;z-index:2;padding:12px 20px;border:0;border-radius:24px;background:#ffd23f;color:#111;font:700 16px Poppins,sans-serif;box-shadow:0 4px 0 rgba(0,0,0,.3)}
+#hint{position:absolute;top:8px;left:0;right:0;text-align:center;font-size:11px;color:#fff;text-shadow:0 1px 3px #000;z-index:2;pointer-events:none}
+.bad{color:var(--acc)}.good{color:var(--ok)}
+h1,.end h2,.day{font-family:Bungee,Poppins,sans-serif;font-weight:400;letter-spacing:.5px}
+h1{font-size:22px}
+.card{box-shadow:0 4px 18px rgba(0,0,0,.08)}
+.ch{border-radius:12px;font-weight:600;transition:transform .15s,border-color .15s}.ch:hover{transform:translateX(4px)}
+.go{border-radius:12px;box-shadow:0 4px 0 rgba(0,0,0,.25);letter-spacing:.5px}.go:active{transform:translateY(3px);box-shadow:none}
+.law{border-radius:0 10px 10px 0}
+</style>
+</head>
+<body>
+<main>
+<h1>🚓 Grand Theft Auto in Hirosaki City</h1>
+<div class="sub">Civics class game: Judiciary &amp; Criminal Law. Survive 12 days without crossing the line.</div>
+
+<div class="card" style="padding:8px">
+<div id="c3" style="position:relative;touch-action:none"><div id="js"><i></i></div><canvas id="mm" width="90" height="90"></canvas><div id="hint">Stick/WASD: walk · Shift: run · Drag: look around 360°</div><button id="drv" onclick="drive()" style="display:none"></button><button id="xb" onclick="useIt()" style="display:none"></button><div id="spd" style="display:none"></div><div id="toast" style="display:none"></div><button id="tk" onclick="talk()" style="display:none">💬 Talk</button></div>
+</div>
+
+<div class="card" id="sc" style="display:none"><div class="stats" id="stats"></div></div>
+<div class="card" id="main"></div>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+var L={station:[50,190,"Hirosaki Sta.","🚉"],castle:[180,60,"Hirosaki Castle","🏯"],orchard:[300,180,"Apple Orchard","🍎"],town:[190,170,"Kamenoko-cho","🍶"],police:[110,110,"Police Box","🚓"],shop:[60,60,"Convenience Store","🏪"],home:[290,60,"Your Apartment","🏠"]};
+
+// choice: [label, cash, stress, risk, morality, crime, result]
+var S=[
+{loc:"town",t:"A drunk stranger bumps you and spills his drink. He shouts that it was your fault.",law:"Assault and injury are crimes (Criminal Code Art. 204, 208), even if the other person started the argument. Self-defense (Art. 36) only covers a necessary and proportionate response.",c:[
+["Apologize calmly and walk away",0,-5,-5,6,"","He grumbles, then loses interest. Nobody gets hurt."],
+["Shout back at him",0,12,10,-3,"","A crowd gathers. The police box nearby notices the noise."],
+["Punch him",0,15,40,-15,"assault","He falls and gets hurt. Witnesses call 110."],
+["Call the police",0,3,-6,8,"","Officers arrive and calm the situation."]]},
+{loc:"station",t:"You lost your wallet. You have almost no cash and tonight’s train home is expensive. What now?",law:"Snatching a bag is robbery or theft (Art. 235, 236). Society also offers safety nets: family support, public assistance (Constitution Art. 25) and lost property services.",c:[
+["Report it at the police box and ask family for help",0,-5,-4,6,"","Your wallet is not found, but your family sends money."],
+["Do a one-day part-time job",2500,10,-3,5,"","Hard work, but you earn honest cash."],
+["Snatch a tourist’s bag",6000,20,45,-20,"theft","You run off with cash, but a security camera recorded everything."],
+["Sleep at the station",0,15,0,0,"","A cold, rough night. Your stress rises."]]},
+{loc:"orchard",t:"Apple season! A farmer is hiring pickers. Nobody is watching the far rows at night.",law:"Taking others’ property without permission is theft (Art. 235). Property rights are protected by Constitution Art. 29.",c:[
+["Work the harvest",3500,10,-4,5,"","The farmer pays you and gives you free apples."],
+["Take a few bags of apples at night",2500,10,22,-10,"theft","A neighbor saw your headlights and reports you."],
+["Ask the farmer for work next week",0,0,-2,3,"","He says come back Monday. Patience pays."]]},
+{loc:"shop",t:"You work a shift at the convenience store. The register is open and your manager is in the back room.",law:"Taking money from your workplace is theft or embezzlement (Art. 235, 253). Employers can press criminal charges.",c:[
+["Finish your shift honestly",3000,6,-3,5,"","You get paid. The manager trusts you more."],
+["Take ¥10,000 from the register",10000,15,40,-18,"theft","Inventory check shows the shortage. Cameras show you."],
+["Tell the manager the drawer was left open",500,0,-3,8,"","Your manager thanks you and gives a small bonus."]]},
+{loc:"castle",t:"An old friend offers “easy money”: just make phone calls pretending to be a grandson in trouble.",law:"This is fraud (Art. 246), a serious crime that targets elderly people. Even “small” roles bring heavy penalties.",c:[
+["Refuse and cut contact",0,5,-5,8,"","Hard to say no, but your record stays clean."],
+["Join for ¥50,000",9000,25,55,-25,"fraud","The group is being investigated. You are identified."],
+["Report it to the police",0,5,-8,12,"","The police thank you. You help protect others."]]},
+{loc:"police",t:"At the police box you find a wallet on the ground with ¥30,000 inside.",law:"Keeping lost property is embezzlement of lost property (Art. 254). Under the Lost Property Act the finder may receive 5–20% as a reward.",c:[
+["Hand it in to the officer",3000,-4,-6,10,"","The owner is found and you get a 10% reward."],
+["Keep the cash, throw away the wallet",9000,15,32,-18,"embezzle","The wallet had the owner’s ID. A nearby camera saw you."]]},
+{loc:"home",t:"Your landlord demands overdue rent and threatens to evict you. You are angry.",law:"Threatening someone is intimidation (Art. 222). Civil disputes like rent go through negotiation or civil courts, not violence.",c:[
+["Explain and ask for a payment plan",-1500,6,-4,6,"","He agrees. You pay part now."],
+["Threaten him so he backs off",0,10,28,-15,"intimidate","He records the call and goes to the police."],
+["Move out at night without paying",0,15,12,-8,"","Unpaid rent becomes a civil debt, and your record suffers."]]},
+{loc:"town",t:"A man is attacking your friend outside a bar. Another man holds a knife on the table nearby.",law:"Defense of others (Art. 36) applies only to necessary, proportionate acts. Excessive defense can still be punished. Murder (Art. 199) is tried with lay judges (saiban-in).",c:[
+["Call 110 and pull your friend away",0,8,-4,10,"","You stay safe. Police arrive within minutes."],
+["Grab the knife and stab him",0,30,100,-40,"kill","He dies. This is no longer defense."],
+["Run away",0,12,2,-4,"","You escape, but you feel guilty."]]},
+{loc:"station",t:"A bicycle is left unlocked. You are late for work.",law:"Even “borrowing” without permission can be theft of use or theft (Art. 235). Intent matters in criminal law.",c:[
+["Take the bus and apologize for being late",-300,8,-3,5,"","You are a bit late, but honest."],
+["Take the bike",0,8,18,-8,"theft","The owner finds it. A police officer asks you questions."]]}
+];
+function q(l,t,law,say,ia,spk,bump,c){return{loc:l,t:t,law:law,say:say,ia:ia,spk:spk,bump:bump,c:c}}
+var S2=[
+q("town","You had two beers. Your drunk friend hands you his car keys and says you are fine to drive.","Driving after drinking is banned (Road Traffic Act Art. 65). People who lend a car or ride along can be punished too.","Just drive, it is fine!","shout",0,0,[
+["Drive anyway",0,10,45,-15,"dui","A checkpoint stops you and the breath test fails."],["Call a designated driver",-2500,3,-3,8,"","Expensive, but everyone gets home safe."],["Take a taxi and leave the car",-1800,2,-2,6,"","Legal and safe."],["Walk him home",0,12,-2,5,"","Tiring, but nobody is in danger."]]),
+q("station","The ticket gate is jammed. You could slip through without paying ¥480.","Riding without paying can be fraud (Art. 246) and railway law adds penalty fares.","The gate is broken again...","idle",1,0,[
+["Pay the fare at the window",-480,0,-1,3,"","You pay properly."],["Jump the gate",0,8,16,-8,"fraud","A staff member saw you and records your face."],["Ask the staff for help",0,2,-2,4,"","They open the gate for you."],["Walk for an hour",0,15,-2,3,"","You are exhausted but clean."]]),
+q("home","A salesman pushes you to buy a ¥90,000 water purifier today only.","Door-to-door sales have an 8-day cooling-off period (Specified Commercial Transactions Act). Consumer hotline: 188.","Sign today or it is gone!","shout",0,1,[
+["Sign the contract",-6000,15,0,-2,"","You pay a big deposit and regret it later."],["Say you will think about it and close the door",0,2,0,3,"","He leaves, grumbling."],["Call the consumer hotline (188)",0,-3,-3,6,"","They explain your rights clearly."],["Threaten him",0,8,25,-12,"intimidate","He films you and calls the police."]]),
+q("shop","A customer drops a ¥10,000 bill without noticing and leaves.","Keeping lost property is embezzlement of lost property (Art. 254).","Oops... forgot my change.","idle",0,0,[
+["Run after him and return it",500,-2,-3,8,"","He is thankful and tips you."],["Pocket it",10000,12,30,-15,"embezzle","The register camera recorded the moment."],["Give it to the manager",0,-2,-3,6,"","The manager notes your honesty."],["Ignore it",0,2,0,-3,"","You feel uneasy all day."]]),
+q("orchard","The boss refuses to pay your wages, saying you did it wrong.","Wages must be paid in full (Labor Standards Act Art. 24). You can consult the Labor Standards Office; work is a right (Constitution Art. 27).","I will not pay for this!","shout",0,1,[
+["Visit the Labor Standards Office",2500,8,-3,8,"","After an inspection you receive your wages."],["Steal his tools",4000,10,35,-18,"theft","The boss reports the theft right away."],["Accept it and leave",0,15,0,-2,"","You lose a day of work and your temper."],["Threaten him",0,10,28,-14,"intimidate","He calls the police."]]),
+q("castle","Festival day! A pickpocket bumps a tourist and runs. You see his face.","A flagrant offender may be held by anyone (Code of Criminal Procedure Art. 213), but only with minimal force. Call 110.","Help! My wallet!","wave",0,0,[
+["Call 110 and describe him",0,3,-5,10,"","Police catch him a few streets away."],["Tackle him hard",0,15,30,-12,"assault","He is injured. Excessive force is a crime too."],["Shout to alert people",0,5,-3,5,"","Bystanders stop him."],["Chase him and keep the money",4000,15,35,-20,"theft","You are caught on festival cameras."]]),
+q("police","An officer asks to look inside your bag during a stop.","Questioning and bag checks are voluntary without a warrant (Constitution Art. 35). You may refuse politely, but running away looks suspicious.","May I check your bag?","idle",0,0,[
+["Allow it politely",0,3,-3,4,"","Nothing found. The officer thanks you."],["Politely decline and ask the reason",0,4,0,5,"","He explains and lets you go."],["Run away",0,15,25,-10,"","You look suspicious and get chased."],["Insult the officer",0,8,15,-8,"defame","He writes a report on you."]]),
+q("home","Your neighbor plays loud music at 2 a.m. for the third night.","Try talking first, then ask the landlord or city office. Damaging property is Art. 261; threats are Art. 222.","Party time!!","shout",0,0,[
+["Knock and ask politely",0,6,-3,6,"","He apologizes and lowers the volume."],["Report to the landlord",0,3,-2,4,"","The landlord sends a notice."],["Throw a rock at his window",0,12,30,-15,"damage","The window breaks. He calls the police."],["Blast your own music back",0,15,5,-5,"","Both of you lose sleep."]]),
+q("station","A lost child cries on the platform.","Taking a lost child to staff or the police is right. Taking a child away without telling anyone risks being treated as abduction (Art. 224).","Mommy...?","idle",0,0,[
+["Take him to the station staff",0,5,-5,12,"","His mother arrives in tears of relief."],["Call the police (110)",0,3,-5,10,"","Officers arrive and take care of him."],["Walk around alone looking for his parents",0,10,8,0,"","Others look at you with suspicion."],["Ignore him",0,3,0,-8,"","You feel terrible."]]),
+q("town","A man offers ¥30,000 to let him use your bank account for a day.","Selling or lending a bank account violates the Criminal Proceeds Act (Art. 28) and feeds fraud rings.","Easy cash. No risk!","idle",0,0,[
+["Accept the offer",5000,15,40,-20,"acct","The account is used for fraud and police trace it to you."],["Refuse",0,3,-3,5,"","You walk away."],["Report him to the police",0,3,-5,8,"","Police take the information seriously."],["Haggle for more",8000,18,45,-22,"acct","Greedy and traced."]]),
+q("castle","Heavy snow! An old woman cannot shovel her icy path.","There is no general legal duty to help, but good-faith emergency helpers are protected (Civil Code Art. 698).","My back hurts... the snow.","wave",0,0,[
+["Shovel her path for free",0,12,-4,12,"","She gives you warm tea and a smile."],["Offer to shovel for ¥3,000",3000,10,0,2,"","She pays gladly."],["Ignore her",0,0,0,-4,"","You walk on."],["Steal her purse",6000,15,35,-25,"theft","A neighbor saw you from the window."]]),
+q("shop","You see a teenager shoplifting while your manager is away.","Shoplifting is theft (Art. 235). Staff may stop a suspect and call police but must use minimal force.","(nervously glances around)","idle",0,0,[
+["Call the manager and the police",0,5,-3,6,"","The shop deals with it properly."],["Quietly talk to the teen",0,8,-2,8,"","He puts it back and apologizes."],["Grab him and hit him",0,15,28,-12,"assault","He is injured and you are in trouble."],["Do nothing",0,3,0,-4,"","The shop loses money."]]),
+q("home","Your bike is stolen and a friend urges revenge.","Victims should file a damage report. Taking revenge yourself (self-help) is generally not allowed.","Revenge is only fair!","shout",0,0,[
+["File a police report",0,5,-4,8,"","Police take your report."],["Steal a neighbor’s bike",0,10,30,-18,"theft","The neighbor reports you."],["Post the thief’s name online",0,10,22,-12,"defame","It is defamation, even if he did wrong."],["Accept the loss",0,12,0,0,"","You walk to work."]]),
+q("orchard","The boss offers ¥1,500 cash for a full day with no contract.","Employers must give written working conditions and pay at least the minimum wage (Labor Standards Act).","No papers needed, OK?","wave",0,0,[
+["Work anyway",1500,14,2,-2,"","Low pay, no protection."],["Ask for a written contract",3000,6,-3,5,"","He agrees and pays properly."],["Refuse and leave",0,4,-1,3,"","You keep your rights."],["Work and take extra apples",3500,14,25,-15,"theft","A packing check finds the apples."]]),
+q("police","A summons arrives for you to serve as a lay judge (saiban-in).","Citizens must serve unless there is a valid reason; unjustified absence can be fined up to ¥100,000 (Lay Judge Act).","Your summons arrived!","idle",0,0,[
+["Serve and learn",-1500,6,-3,10,"","You help decide a real case. A deep experience."],["Ignore the notice",-3000,5,10,-8,"","You are fined."],["Fake an illness",0,10,18,-12,"fraud","Your false statement is discovered."],["Ask the court about valid reasons",0,3,-2,4,"","They explain your options."]]),
+q("town","A friend keeps mocking you in front of others at a bar.","Public insult and defamation can be crimes (Art. 230, 231). Violence in return is assault.","Ha! Look at this loser!","shout",0,1,[
+["Laugh it off and leave",0,6,-2,5,"","You keep your dignity."],["Tell him calmly that it hurts",0,5,-3,7,"","He is quiet and sorry."],["Smash a bottle",0,15,40,-20,"assault","Someone is injured."],["Post his secrets online",0,8,25,-12,"defame","He reports you."]]),
+q("station","The last train is gone. A man offers a ride in his unlicensed taxi.","Operating a taxi without a license violates the Road Transport Act and is unsafe.","Cheap ride, hop in!","wave",0,0,[
+["Take a licensed taxi",-3500,2,-2,3,"","Expensive but safe."],["Walk for two hours",0,16,0,2,"","Exhausted but safe."],["Wait at the cafe until morning",-800,8,-1,2,"","A long night."],["Ride with him",-1000,12,8,-2,"","The ride feels dangerous."]]),
+q("shop","Your boss asks you to change the expiry labels on old food.","Mislabeling food is illegal and can be fraud (Art. 246). Whistleblowers are protected by law.","Just change the date. Nobody cares.","shout",0,0,[
+["Refuse and report to the health center",-1000,10,-4,12,"","The shop is inspected and you lose hours."],["Do it",3000,12,30,-20,"fraud","A customer gets sick. You are traced."],["Quietly quit",0,8,0,2,"","You lose income but stay clean."],["Refuse politely",0,6,-1,8,"","He stops asking you."]]),
+q("castle","You find graffiti artists painting the old castle wall.","Damaging cultural property and walls is a serious crime (Art. 261, Cultural Properties Protection Act).","Shh. Just a little art!","idle",0,0,[
+["Call 110",0,3,-4,8,"","Police arrive quickly."],["Take a photo for evidence",0,3,-3,7,"","The photos help police."],["Join in painting",0,8,35,-20,"damage","Cameras capture you."],["Yell and run at them",0,10,12,-5,"","They run, and so does your luck."]]),
+q("home","Your boss offers a permanent job, but you must agree to unpaid overtime.","Working hours are limited and overtime must be paid (Labor Standards Act Arts. 32, 37). Such agreements are void.","Sign here. Overtime is free!","give",0,0,[
+["Sign it",4000,20,0,-3,"","You get a job but burn out."],["Negotiate fair pay",1500,8,-2,5,"","He reluctantly gives in."],["Decline and keep looking",0,6,0,3,"","Income is tight but you are safe."],["Forge your timesheet",3000,10,28,-15,"fraud","The forgery is noticed."]]),
+q("town","You accidentally knock down an old man with your bicycle.","Cyclists must stop, help and report (Road Traffic Act Art. 72). Leaving the scene is a crime.","Ow... my leg...","sad",0,0,[
+["Stop, help him and call 110/119",0,8,-3,10,"","He is treated and forgives you."],["Give him ¥5,000 and leave",-5000,10,25,-10,"hitrun","He reports your face."],["Ride away",0,15,40,-20,"hitrun","Witnesses saw you."],["Argue that it was his fault",0,10,12,-8,"","A crowd gathers against you."]])];
+var S3=[Object.assign(q("town","Bills, stress and insults pile up. A stranger shoves you and something inside you snaps.","Mental health crises are treatable and free 24-hour support hotlines exist. Violent acts are crimes (Art. 204, 208).","Watch it, loser!","shout",0,1,[
+["Walk away and call a free support hotline",0,-35,-5,10,"","A counselor listens. The storm slowly passes."],["Go home and rest",0,-20,0,3,"","You sleep it off. Tomorrow feels lighter."],["Lose control and attack people",0,10,100,-40,"violent","People are hurt. Sirens fill the street."]]),{sp:"snap"}),
+Object.assign(q("town","You are deep in debt and bank letters keep coming. A whisper says taking the bank money would be easy.","Robbery carries at least 5 years in prison (Art. 236). Debt has legal solutions: free advice at the Japan Legal Support Center (Houterasu), debt restructuring or personal bankruptcy.","(whispers) Easy money...","wave",0,0,[
+["Get free advice at the Legal Support Center",3000,-10,-5,10,"","A lawyer explains debt restructuring and your family helps a little."],["Borrow from family",2500,6,-3,4,"","Awkward, but they help."],["Work extra shifts",2000,18,-1,3,"","Exhausting, but honest."],["Go to the bank and rob it",0,0,0,0,"","","bank"]]),{sp:"bank"})];
+S=S.concat(S2,S3);
+var CR={assault:"Injury (Criminal Code Art. 204)",theft:"Theft (Art. 235)",kill:"Murder (Art. 199)",fraud:"Fraud (Art. 246)",embezzle:"Embezzlement of lost property (Art. 254)",intimidate:"Intimidation (Art. 222)",stolen:"Receiving stolen property (Art. 256)",dui:"Drunk driving (Road Traffic Act Art. 65)",hitrun:"Hit-and-run (Road Traffic Act Art. 72)",defame:"Defamation or insult (Art. 230, 231)",damage:"Damage to property (Art. 261)",acct:"Selling a bank account (Criminal Proceeds Act Art. 28)",robbery:"Robbery (Art. 236)",violent:"Causing serious injury (Art. 204, 205)",cartheft:"Theft of a vehicle (Art. 235)"};
+var st,order,cur,crimes,D=12,ci;
+function free(x){x=x.toLowerCase();
+var m=function(r){return r.test(x)};
+if(m(/kill|stab|shoot|murder/))return[0,30,100,-40,"kill","Your act caused a death."];
+if(m(/punch|hit|beat|fight|attack|kick|hurt/))return[0,15,38,-15,"assault","Someone gets injured and witnesses call the police."];
+if(m(/steal|rob|snatch|shoplift|grab|take the|keep/))return[5000,15,35,-18,"theft","Property is taken. Cameras and witnesses leave evidence."];
+if(m(/scam|fraud|cheat|trick|lie/))return[4000,20,40,-20,"fraud","The deception is discovered."];
+if(m(/threat|scare|blackmail/))return[0,10,26,-14,"intimidate","The person feels fear and reports you."];
+if(m(/police|110|report|officer/))return[0,3,-8,8,"","Police handle the situation."];
+if(m(/work|job|shift|earn/))return[2500,10,-4,5,"","You earn honest money."];
+if(m(/sorry|apolog|talk|calm|discuss|ask|help|return|refuse|walk|explain|family|lawyer/))return[0,-6,-6,7,"","Calm communication lowers the tension."];
+return[0,4,0,0,"","Your action has little effect."]}
+function bar(n,v,c){return'<div class="st"><small><span>'+n+'</span><b>'+v+'</b></small><div class="bar"><i style="width:'+Math.max(0,Math.min(100,v))+'%;background:'+c+'"></i></div></div>'}
+function stats(){var r=st.risk>=70?"var(--acc)":st.risk>=40?"#e0a030":"var(--ok)";
+document.getElementById("stats").innerHTML='<div class="st"><small><span>💴 Cash</span><b>¥'+st.cash.toLocaleString()+'</b></small></div><div class="st"><small><span class="day">Day '+Math.min(st.day,D)+' / '+D+'</span></small></div>'+bar("😰 Stress",st.stress,"#8e6bbf")+bar("🚨 Crime risk (100 = arrest)",st.risk,r)+bar("⚖️ Morality",st.mor,"var(--ok)")}
+function esc(s){return s.replace(/[&<>]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;"}[c]})}
+function start(){document.getElementById("sc").style.display="";st={cash:3000,stress:20,risk:0,mor:50,day:1};crimes=[];order=S.map(function(_,i){return i}).filter(function(i){return!S[i].sp}).sort(function(){return Math.random()-.5}).slice(0,D);stats();next()}
+function next(){if(st.day>D)return finish();if(st.day>1){st.cash-=1000;st.stress+=4}ci=order[st.day-1];if(st.pend){var sx=st.pend;st.pend=0;if(sx==="bank"){if(st.cash<0)st.bankDone=1;else sx=0}if(sx)ci=S.findIndex(function(x){return x.sp===sx})}cur=S[ci];var p=L[cur.loc];
+if(T)return mission();
+if(T){PEND=1;var bm=BUMP.indexOf(ci)>=0;document.getElementById("main").innerHTML='<div class="day">Day '+st.day+' · '+p[3]+' '+p[2]+'</div><p>'+(bm?'Someone is heading your way… 👀 Stay alert!':'Someone nearby needs help. Walk up to the ❗ and tap <b>Talk</b>.')+'</p>';stats();return}
+begin()}
+function begin(){var p=L[cur.loc];var h='<div class="day">Day '+st.day+' · '+p[3]+' '+p[2]+'</div>'+(st.day>1?'<p class="sub">Daily living costs: −¥1,000</p>':'')+'<p class="tx">'+cur.t+'</p>'+TB;
+cur.c.forEach(function(c,i){h+='<button class="ch tx" onclick="pick('+i+')">'+(i+1)+'. '+c[0]+'</button>'});
+h+='<div class="row"><input id="fi" maxlength="120" placeholder="Or type your own action (e.g. talk to him, call the police)…"><button class="go" onclick="own()">Do it</button></div>';
+document.getElementById("main").innerHTML=h;
+document.getElementById("fi").addEventListener("keydown",function(e){if(e.key==="Enter")own()});stats()}
+function own(){var v=document.getElementById("fi").value.trim();if(!v)return;apply(free(v),'You chose: “'+esc(v)+'”')}
+function pick(i){var c=cur.c[i];if(c[7]==="bank")return bankGo();apply([c[1],c[2],c[3],c[4],c[5],c[6]],c[0])}
+function apply(r,label){if(r[4]&&r[4]!=="kill")r[2]+=Math.floor(Math.random()*16);st.cash+=r[0];st.stress=Math.max(0,st.stress+r[1]);st.risk=Math.max(0,st.risk+r[2]);st.mor=Math.max(0,Math.min(100,st.mor+r[3]));
+if(r[4]&&crimes.indexOf(r[4])<0)crimes.push(r[4]);
+var extra="";if(st.stress>=100){st.stress=60;st.pend="snap";extra='<p class="bad">Stress overload! Something is about to snap...</p>'}
+if(st.cash<0){if(!st.bankDone)st.pend=st.pend||"bank";st.risk+=5;extra+='<p class="bad">You are in debt, which pushes you toward bad choices (+5 risk).</p>'}
+stats();
+var h='<p><b>'+label+'</b></p><p class="tx">'+r[5]+'</p>'+TB+extra+'<p>'+(r[0]?'Cash '+(r[0]>0?'+':'')+r[0]+' · ':'')+'Risk '+(r[2]>0?'+':'')+r[2]+' · Morality '+(r[3]>0?'+':'')+r[3]+'</p><div class="law"><b>📘 Civics note:</b> <span class="tx">'+cur.law+'</span></div>';
+var arrest=st.risk>=100;if(T)act(kind(r,label),r);
+h+='<button class="go" style="margin-top:12px" onclick="'+(arrest?'police()':'st.day++;next()')+'">'+(arrest?'Continue…':'Next day →')+'</button>';
+document.getElementById("main").innerHTML=h}
+function charges(){return crimes.length?crimes.map(function(c){return CR[c]}).join(", "):"Suspicion of a crime (insufficient evidence)"}
+var TB='<button class="trb" onclick="trans(this)">🇯🇵 日本語訳</button>',ENDN=9,SE=[];
+try{SE=(localStorage.getItem("ghe")||"").split(",").filter(Boolean)}catch(e){}
+function unlock(id){if(SE.indexOf(id)<0){SE.push(id);try{localStorage.setItem("ghe",SE.join(","))}catch(e){}}return SE.length}
+var TC={};
+async function trans(btn){var els=[].slice.call(document.querySelectorAll("#main .tx")),arr=els.map(function(e){return e.textContent});btn.disabled=true;btn.textContent="翻訳中…";
+try{if(!window.claude||!claude.use){btn.textContent="翻訳は利用できません";return}var sm=await claude.use("sample");if(!sm){btn.textContent="翻訳は利用できません";return}
+var key=JSON.stringify(arr),out=TC[key];if(!out){out=await sm.json("Translate each English string into natural, easy Japanese for students. Return ONLY a JSON array of Japanese strings in the same order.\n"+key,{modelTier:"quick"});TC[key]=out}
+els.forEach(function(e,i){var d=e.nextElementSibling;if(!d||!d.classList.contains("jp")){d=document.createElement("div");d.className="jp";e.insertAdjacentElement("afterend",d)}d.textContent=String(out[i]||"")});btn.textContent="🇯🇵 訳を表示中"}catch(x){btn.disabled=false;btn.textContent="🇯🇵 訳（再試行）"}}
+function endcard(id,ttl,cls,intro,body){var n=unlock(id);document.getElementById("main").innerHTML='<div class="end"><h2 class="'+cls+'">'+ttl+'</h2></div><p class="tx">'+intro+'</p>'+TB+body+'<p class="sub">🏁 Endings unlocked: '+n+' / '+ENDN+'</p><button class="go" style="margin-top:8px;width:100%" onclick="start()">Play again</button>';stats()}
+function arrest(v){if(T)act("arrest");var kill=crimes.indexOf("kill")>=0,has=function(c){return crimes.indexOf(c)>=0};
+var V={surr:["🕊️ You surrendered","You turned yourself in. Voluntary surrender may reduce your sentence (Criminal Code Art. 42)."],caught:["🚓 Caught while running","You ran, but police caught you. Running is not a separate crime, yet it makes detention more likely."],crash:["💥 Crash and arrest","You stole a car and crashed it. Vehicle theft (Art. 235) and dangerous driving are added to your charges."]}[v]||["🚓 You were arrested","Your crime risk reached 100."];
+var id=has("robbery")?"robbery":has("violent")?"violent":v||"arrest",ttl=has("robbery")?"🏦 Bank robbery: arrested":has("violent")?"⛓️ Violent crime: arrested":V[0];
+endcard(id,ttl,"bad",V[1],'<p><b>Possible charges:</b> '+charges()+'</p><div class="law"><b>⚖️ What happens next in Japan</b><br>1. Police may hold you up to 48 hours, then prosecutors up to 24 hours.<br>2. You may stay silent and consult a lawyer (Constitution Art. 34, 38). Arrest needs a warrant except for crimes in progress (Art. 33).<br>3. Prosecutors decide whether to indict. You are presumed innocent until a fair public trial (Art. 37, 82).<br>4. '+(kill||has("violent")||has("robbery")?'Serious crimes are tried with citizen lay judges (saiban-in) and professional judges.':'Judges are independent and bound only by the Constitution and law (Art. 76).')+'</div>')}
+function fugitive(){if(T)act("sad");endcard("fugitive","🌙 On the run","bad","You escaped for now, but you can never live openly. Your home, job and family are gone, and the time limit for prosecution stops running while you hide (Code of Criminal Procedure Art. 255).",'<div class="law"><b>⚖️ Think:</b> Police keep investigating and you can still be charged later. Surrendering early is usually the better choice.</div>')}
+function police(){if(T){clr();LK=1;if(!car)cop();say(A.y,"Sirens! They are here!")}
+document.getElementById("main").innerHTML='<div class="day" style="color:var(--acc)">🚨 POLICE!</div><p class="tx">Sirens fill the street. Officers are closing in. What do you do?</p>'+TB+'<button class="ch tx" onclick="flee(0)">1. Surrender and cooperate</button><button class="ch tx" onclick="flee(1)">2. Run away on foot</button><button class="ch tx" onclick="flee(2)">3. Steal a car and escape</button>';stats()}
+function flee(m){if(m===0)return arrest("surr");if(m===2&&crimes.indexOf("cartheft")<0)crimes.push("cartheft");var ok=Math.random()<(m===1?.2:.4);
+if(!T)return ok?fugitive():arrest(m===1?"caught":"crash");
+document.getElementById("main").innerHTML='<div class="day" style="color:var(--acc)">'+(m===1?"🏃 Running!":"🚗 Chase!")+'</div><p>...</p>';act(m===1?"foot":"car",ok)}
+function finish(){var ok=st.risk<40&&st.stress<80&&st.cash>=6000;if(T)act(ok?"cheer":"sad");
+var st2='<p>Final: Cash ¥'+st.cash.toLocaleString()+' · Risk '+st.risk+' · Stress '+st.stress+' · Morality '+st.mor+'</p><div class="law"><b>⚖️ Key idea:</b> <span class="tx">Courts exist to settle disputes fairly. Law and conscience help us choose peaceful solutions first.</span></div>';
+if(ok)endcard("peace","🌸 A peaceful, secure life!","good","You solved your problems with work, honesty and communication, and built a stable life in Hirosaki.",st2);
+else endcard("unstable","😮‍💨 You survived, but it is unstable","","You avoided arrest, but low savings, high risk or high stress means a hard road ahead. To win you need ¥6,000+, risk under 40 and stress under 80.",st2)}
+var R=THREE,T=null,SC={},A={},G,sc,cam,rd,hemi,sun,tm=[],clk=0,car=null;
+var SAY=["Hey! You spilled my drink!","My wallet... it is gone!","Pickers wanted! ¥3,500/day","Register is open. Back soon!","Easy money. Just phone calls","Someone dropped this wallet","Pay the rent. Today!","Help! He is attacking me!","I am late... bike unlocked!"];
+var IA=["shout","idle","wave","wave","wave","idle","shout","shout","idle"],SPK=[0,1,0,0,0,1,0,0,1];
+var OUT={town:[0x7b4fb0,0x2b2b3a],station:[0x2a9d8f,0x333333],orchard:[0x8b6b3a,0x4a4a2a],shop:[0x2e7d32,0x222222],castle:[0x555555,0x111111],police:[0x1b3b8a,0x1b2a4a],home:[0xb35a2a,0x333333],bank:[0x333333,0x222222]};
+function M(c){return new R.MeshLambertMaterial({color:c})}
+function at(ms,f){tm.push(setTimeout(f,ms))}
+function clr(){tm.forEach(clearTimeout);tm=[]}
+function bx(w,h,d,c,x,y,z,bs,par){var m=new R.Mesh(new R.BoxGeometry(w,h,d),bs?new R.MeshBasicMaterial({color:c}):M(c));m.position.set(x,y,z);(par||G).add(m);return m}
+function sp(g,c,x,y,z,bs){var m=new R.Mesh(g,bs?new R.MeshBasicMaterial({color:c}):M(c));m.position.set(x,y,z);G.add(m);return m}
+function tree(x,z,lc,fr){var c=LC[SEA];bx(.3,1.4,.3,0x5a4026,x,.7,z);for(var i=0;i<3;i++)sp(new R.IcosahedronGeometry(.95-i*.17,1),c,x+(i-1)*.28,2.1+i*.5,z+(i%2)*.25);if(fr&&SEA!=="winter")for(i=0;i<6;i++)sp(new R.SphereGeometry(.1,6,6),0xd62828,x+Math.sin(i*2.1)*.8,1.9+(i%3)*.3,z+Math.cos(i*2.1)*.8,1)}
+function spr(txt,sw,sh,fs,bg,fg,tl){var W=512,Hh=Math.round(W*sh/sw),c=document.createElement("canvas");c.width=W;c.height=Hh;var g=c.getContext("2d"),bh=tl?Hh*.78:Hh-10,r=bh/2.4;
+g.shadowColor="rgba(0,0,0,.35)";g.shadowBlur=10;g.shadowOffsetY=4;g.fillStyle=bg;g.beginPath();g.moveTo(r+10,10);g.arcTo(W-10,10,W-10,bh,r);g.arcTo(W-10,bh,10,bh,r);g.arcTo(10,bh,10,10,r);g.arcTo(10,10,W-10,10,r);g.closePath();g.fill();
+if(tl){g.beginPath();g.moveTo(W/2-24,bh-3);g.lineTo(W/2,Hh-8);g.lineTo(W/2+24,bh-3);g.closePath();g.fill()}
+g.shadowColor="transparent";g.fillStyle=fg;g.textAlign="center";g.textBaseline="middle";var ft=function(){g.font="700 "+fs+"px Poppins,'Noto Sans JP',system-ui,sans-serif"};ft();while(g.measureText(txt).width>W-70&&fs>14){fs--;ft()}g.fillText(txt,W/2,(bh+10)/2);
+var s=new R.Sprite(new R.SpriteMaterial({map:new R.CanvasTexture(c),depthTest:false}));s.scale.set(sw,sh,1);return s}
+function say(a,t){if(a.bb)a.g.remove(a.bb);a.bb=null;if(!t)return;a.bb=spr(t,4,1,30,a===A.y?"#ffe27a":"#ffffff","#1d1d1f",1);a.bb.position.y=2.85;a.g.add(a.bb)}
+function hm(sh,pa,ha,sk){var g=new R.Group(),b=new R.Group();g.rotation.order="YXZ";b.position.y=.95;g.add(b);
+function P(geo,c,x,y,z){var m=new R.Mesh(geo,M(c));m.position.set(x,y,z);b.add(m);return m}
+P(new R.BoxGeometry(.5,.62,.26),sh,0,.31,0);P(new R.BoxGeometry(.52,.1,.28),pa,0,.02,0);
+P(new R.CylinderGeometry(.07,.08,.1,8),sk,0,.67,0);var hd=new R.Group();hd.position.set(0,.84,0);b.add(hd);
+function H(geo,c,x,y,z,sx){var m=new R.Mesh(geo,M(c));m.position.set(x,y,z);if(sx)m.scale.set(sx[0],sx[1],sx[2]);hd.add(m)}
+H(new R.SphereGeometry(.17,18,14),sk,0,0,0,[.92,1.06,1]);H(new R.SphereGeometry(.18,16,10,0,6.3,0,1.2),ha,0,.01,0);H(new R.SphereGeometry(.185,14,10),ha,0,-.01,-.045);
+H(new R.SphereGeometry(.03,6,6),sk,-.16,-.01,0);H(new R.SphereGeometry(.03,6,6),sk,.16,-.01,0);
+H(new R.SphereGeometry(.022,8,8),0x111111,-.06,.01,.152);H(new R.SphereGeometry(.022,8,8),0x111111,.06,.01,.152);
+H(new R.BoxGeometry(.07,.012,.01),ha,-.06,.05,.158);H(new R.BoxGeometry(.07,.012,.01),ha,.06,.05,.158);
+H(new R.SphereGeometry(.025,8,8),sk,0,-.03,.17);H(new R.BoxGeometry(.07,.012,.01),0x8a3a3a,0,-.085,.15);P(new R.SphereGeometry(.02,6,6),0x111111,.06,.85,.158);
+function limb(par,x,y,len,w,c1,c2){var p=new R.Group();p.position.set(x,y,0);par.add(p);var u=new R.Mesh(new R.BoxGeometry(w,len,w),M(c1));u.position.y=-len/2;p.add(u);var e=new R.Group();e.position.y=-len;p.add(e);var l=new R.Mesh(new R.BoxGeometry(w*.9,len,w*.9),M(c2));l.position.y=-len/2;e.add(l);var jn=new R.Mesh(new R.SphereGeometry(w*.62,8,8),M(c1));p.add(jn);var hn=new R.Mesh(new R.SphereGeometry(w*.55,8,8),M(c2));hn.position.y=-len;e.add(hn);return[p,e]}
+var la=limb(b,-.33,.55,.3,.13,sh,sk),ra=limb(b,.33,.55,.3,.13,sh,sk),ll=limb(g,-.13,.95,.46,.17,pa,pa),rl=limb(g,.13,.95,.46,.17,pa,pa);
+[ll,rl].forEach(function(l){var s=new R.Mesh(new R.BoxGeometry(.19,.09,.3),M(0x151515));s.position.set(0,-.46,.05);l[1].add(s)});
+return{hd:hd,g:g,b:b,la:la,ra:ra,ll:ll,rl:rl,mv:0,an:"idle",t:0,sp:.05}}
+function an(a,n){a.an=n;a.t=0;a.mv=0}
+function go(a,x,z,s,cb){a.tx=x;a.tz=z;a.sp=s;a.mv=1;a.cb=cb;a.an=s>.09?"run":"walk";a.t=0}
+function faceT(a,b){a.g.rotation.y=Math.atan2(b.g.position.x-a.g.position.x,b.g.position.z-a.g.position.z)}
+function pose(a){var t=a.t,s=Math.sin(t),c=Math.cos(t),b=a.b,n=a.an,g=a.g,hd=a.hd,La=a.la,Ra=a.ra,Ll=a.ll,Rl=a.rl;
+[La,Ra,Ll,Rl].forEach(function(l){l[0].rotation.set(0,0,0);l[1].rotation.set(0,0,0)});b.rotation.set(0,0,0);hd.rotation.set(0,0,0);g.position.y=0;if(n!=="fall")g.rotation.x=0;
+if(n==="walk"||n==="run"||n==="carry"){var k=n==="run"?1:n==="carry"?.5:.6,rn=n==="run";
+Ll[0].rotation.x=s*k;Rl[0].rotation.x=-s*k;Ll[1].rotation.x=Math.max(0,-c)*k*1.1;Rl[1].rotation.x=Math.max(0,c)*k*1.1;
+La[0].rotation.x=-s*k*.8;Ra[0].rotation.x=s*k*.8;La[1].rotation.x=Ra[1].rotation.x=rn?-1.3:-.25;
+b.rotation.y=s*k*.18;b.rotation.x=rn?.3:.04;hd.rotation.y=-s*k*.1;g.position.y=Math.cos(2*t)*.03*(1+k)+.03;
+if(n==="carry"){La[0].rotation.x=Ra[0].rotation.x=-1.2;La[1].rotation.x=Ra[1].rotation.x=-.5;b.rotation.x=-.1}}
+else if(n==="idle"){b.rotation.x=s*.012;b.rotation.z=Math.sin(t*.4)*.02;hd.rotation.y=Math.sin(t*.35)*.2;hd.rotation.x=Math.sin(t*.27)*.04;La[0].rotation.z=-.06;Ra[0].rotation.z=.06;La[1].rotation.x=Ra[1].rotation.x=-.15;La[0].rotation.x=s*.03;Ra[0].rotation.x=-s*.03}
+else if(n==="shout"){var j=Math.max(0,Math.sin(t*.9));b.rotation.x=.12+j*.08;hd.rotation.x=.08+Math.sin(t*1.8)*.06;hd.rotation.y=Math.sin(t*.6)*.1;Ra[0].rotation.x=-1.35-j*.35;Ra[0].rotation.z=.15;Ra[1].rotation.x=-.25;La[0].rotation.z=-.5;La[1].rotation.x=-1.4;La[0].rotation.x=.2}
+else if(n==="wave"){Ra[0].rotation.z=2.6;Ra[1].rotation.z=Math.sin(t*3.5)*.5;La[0].rotation.z=-.06;hd.rotation.z=.08;hd.rotation.y=Math.sin(t*.4)*.1;b.rotation.z=-.03}
+else if(n==="bow"){var q=Math.sin(Math.min(t*.5,Math.PI));b.rotation.x=q*.95;hd.rotation.x=q*.15;La[0].rotation.x=Ra[0].rotation.x=q*.3}
+else if(n==="punch"){var e=Math.max(0,s),e2=e*e;Ra[0].rotation.x=-.7-e2*.9;Ra[1].rotation.x=-1.6+e2*1.5;b.rotation.y=-e2*.5+.15;b.rotation.x=.12+e2*.12;La[0].rotation.x=-1.1;La[1].rotation.x=-1.5;La[0].rotation.z=-.1;hd.rotation.x=.1;Ll[0].rotation.x=-.3;Rl[0].rotation.x=.3;g.position.y=e2*.02}
+else if(n==="fall"){var f=Math.min(1,t*.12);f=f*f*(3-2*f);g.rotation.x=-1.5*f;g.position.y=.14*f;La[0].rotation.z=-1.1*f;Ra[0].rotation.z=1.1*f;La[0].rotation.x=Ra[0].rotation.x=-.6*f;Ll[0].rotation.x=-.3*f;Rl[0].rotation.x=.2*f;hd.rotation.x=-.3*f}
+else if(n==="flinch"){var fq=Math.min(1,t*.15);b.rotation.x=-.35*Math.sin(fq*Math.PI*.5);La[0].rotation.x=Ra[0].rotation.x=-.9*fq;hd.rotation.x=-.2*fq}
+else if(n==="give"){La[0].rotation.x=Ra[0].rotation.x=-1.25;La[1].rotation.x=Ra[1].rotation.x=-.25;b.rotation.x=.08;hd.rotation.x=.08}
+else if(n==="cheer"){La[0].rotation.z=-2.7;Ra[0].rotation.z=2.7;La[1].rotation.z=-.2;Ra[1].rotation.z=.2;var jp=Math.abs(Math.sin(t*1.5));g.position.y=jp*.3;Ll[1].rotation.x=Rl[1].rotation.x=(1-jp)*.4;Ll[0].rotation.x=Rl[0].rotation.x=-(1-jp)*.2;hd.rotation.x=-.15}
+else if(n==="sad"){b.rotation.x=.28;hd.rotation.x=.45;hd.rotation.y=Math.sin(t*.3)*.1;La[0].rotation.x=Ra[0].rotation.x=.1;La[0].rotation.z=.05;Ra[0].rotation.z=-.05}}
+function mkcar(x,z,pc){var c=new R.Group();function b(w,h,d,col,xx,yy,zz,bs){var m=new R.Mesh(new R.BoxGeometry(w,h,d),bs?new R.MeshBasicMaterial({color:col}):M(col));m.position.set(xx,yy,zz);c.add(m);return m}
+b(3.6,.7,1.6,pc||0xf5f5f5,0,.6,0);b(2,.6,1.4,pc||0xf5f5f5,-.1,1.2,0);b(3.62,.2,1.62,pc?0x222222:0x1b3b8a,0,.55,0);b(1.9,.35,1.42,0x223344,-.1,1.25,0);
+[-1.1,1.1].forEach(function(x){[-.8,.8].forEach(function(z){var w=new R.Mesh(new R.CylinderGeometry(.35,.35,.2,12),M(0x111111));w.rotation.x=Math.PI/2;w.position.set(x,.35,z);c.add(w)})});
+c.l1=b(.4,.2,.6,0xff2020,-.1,1.6,-.4,1);c.l2=b(.4,.2,.6,0x2060ff,-.1,1.6,.4,1);if(pc){c.civ=1;c.l1.visible=c.l2.visible=false}c.position.set(x,0,z);G.add(c);return c}
+var TX={},SEA="winter",NIGHT=false,AMB=[],TR=[],SNW=null,LC={spring:0xf7b6c8,summer:0x3f8f3a,autumn:0xd9822b,winter:0xe3ebf2},GCS={spring:0x8fcf6a,summer:0x5fa04a,autumn:0xb08a4a,winter:0xeef3f8},SKS={spring:0x9fd3f0,summer:0x77bff2,autumn:0xd9c9a6,winter:0xc9d0d8},JP=["弘前","ラーメン","りんご","居酒屋","喫茶","薬局","弘前りんご","書店"];
+function rnd(i){var x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)}
+function hex(c){return"#"+("000000"+c.toString(16)).slice(-6)}
+function tex(key,sz,fn,rx,ry){if(TX[key])return TX[key];var c=document.createElement("canvas");c.width=c.height=sz;fn(c.getContext("2d"),sz);var t=new R.CanvasTexture(c);t.wrapS=t.wrapT=R.RepeatWrapping;t.repeat.set(rx||1,ry||1);t.anisotropy=4;return TX[key]=t}
+function noise(g,s,n,cols,r){g.globalAlpha=.12;for(var i=0;i<n;i++){g.fillStyle=cols[i%cols.length];g.fillRect(rnd(i)*s,rnd(i+777)*s,r,r)}g.globalAlpha=1}
+function tbx(w,h,d,key,x,y,z,rx,ry,fn){var m=new R.Mesh(new R.BoxGeometry(w,h,d),new R.MeshLambertMaterial({map:tex(key+SEA,256,fn,rx,ry)}));m.position.set(x,y,z);G.add(m);return m}
+function asph(g,s){g.fillStyle=SEA==="winter"?"#62666c":"#3b3e43";g.fillRect(0,0,s,s);noise(g,s,1200,["#000","#fff"],2)}
+function sidew(g,s){g.fillStyle=SEA==="winter"?"#dfe4e8":"#b8b8b4";g.fillRect(0,0,s,s);g.strokeStyle="rgba(0,0,0,.3)";g.lineWidth=3;for(var i=0;i<=4;i++){g.beginPath();g.moveTo(i*s/4,0);g.lineTo(i*s/4,s);g.moveTo(0,i*s/4);g.lineTo(s,i*s/4);g.stroke()}}
+function glow(x,y,z,s){var t=tex("glow",64,function(g){var r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,"rgba(255,240,200,1)");r.addColorStop(1,"rgba(255,240,200,0)");g.fillStyle=r;g.fillRect(0,0,64,64)}),m=new R.Sprite(new R.SpriteMaterial({map:t,blending:R.AdditiveBlending,depthWrite:false,transparent:true}));m.scale.set(s,s,1);m.position.set(x,y,z);G.add(m)}
+function facade(cols,rows,st,ng){return tex("f"+cols+"_"+rows+"_"+st+ng+SEA,256,function(g,s){g.fillStyle=["#d8c9a8","#b4543e","#c8c4ba","#6d5439"][st];g.fillRect(0,0,s,s);noise(g,s,600,["#000","#fff"],3);
+if(st===1){g.strokeStyle="rgba(0,0,0,.2)";for(var y=0;y<s;y+=12){g.beginPath();g.moveTo(0,y);g.lineTo(s,y);g.stroke()}}
+var cw=s/cols,rh=s/rows;for(var r=0;r<rows;r++)for(var c=0;c<cols;c++){var gn=r===rows-1,ww=cw*(gn?.78:.58),wh=rh*(gn?.6:.5),wx=c*cw+(cw-ww)/2,wy=r*rh+rh*(gn?.28:.2);
+if(gn&&c===(cols>>1)){g.fillStyle="#4a3320";g.fillRect(c*cw+cw*.25,wy-rh*.05,cw*.5,rh*.72);g.fillStyle="#99bbdd";g.fillRect(c*cw+cw*.32,wy,cw*.36,rh*.3);continue}
+g.fillStyle="#2a2f36";g.fillRect(wx-3,wy-3,ww+6,wh+6);var gr=g.createLinearGradient(0,wy,0,wy+wh),lit=ng&&rnd(r*7+c*3+cols)>.35;gr.addColorStop(0,lit?"#ffe9a0":"#a9d4f2");gr.addColorStop(1,lit?"#e0a850":"#5f8fb8");g.fillStyle=gr;g.fillRect(wx,wy,ww,wh);g.fillStyle="#2a2f36";g.fillRect(wx+ww/2-1,wy,2,wh);g.fillStyle="#e8e8e8";g.fillRect(wx-4,wy+wh+3,ww+8,4)}})}
+function sgn(t){return tex("s"+t,256,function(g,s){g.fillStyle=["#c0392b","#2a6fb0","#2e7d32","#8e5a2b","#222"][t.length%5];g.fillRect(0,0,s,s);g.strokeStyle="#fff";g.lineWidth=14;g.strokeRect(7,7,s-14,s-14);g.setTransform(.3,0,0,1,0,0);g.fillStyle="#fff";g.font="bold 120px 'Noto Sans JP','Hiragino Sans',sans-serif";g.textAlign="center";g.textBaseline="middle";g.fillText(t,s/2/.3,s/2+6)})}
+// GRAPHICS LOG: stage 1 (buildings/townscape) done. TODO 2: roads/props, 3: cars/NPC, 4: light/texture, 5: optimise.
+var DET={},MATS={};
+function mt(c){return MATS[c]||(MATS[c]=new R.MeshLambertMaterial({color:c}))}
+function det(c,x,y,z,w,h,d){(DET[c]||(DET[c]=[])).push([G.position.x+x,y,G.position.z+z,w,h,d])}
+function flushDet(){var o=new R.Object3D(),box=new R.BoxGeometry(1,1,1);Object.keys(DET).forEach(function(c){var l=DET[c],m=new R.InstancedMesh(box,c==="glass"?new R.MeshPhongMaterial({color:0x4f7a9c,specular:0xffffff,shininess:80}):mt(+c),l.length);l.forEach(function(p,i){o.position.set(p[0],p[1],p[2]);o.scale.set(p[3],p[4],p[5]);o.updateMatrix();m.setMatrixAt(i,o.matrix)});m.frustumCulled=false;m.receiveShadow=true;WD.add(m)});DET={}}
+function win(x,y,z,w,h,dir){det(0xf2f2ee,x,y,z,w+.18,h+.18,.08);det("glass",x,y,z+.03*dir,w,h,.08);det(0xf2f2ee,x,y,z+.06*dir,.06,h,.05);det(0x9a9a9a,x,y-h/2-.12,z+.1*dir,w+.3,.08,.22)}
+function wallM(c,sid){var k="w"+c+sid;return MATS[k]||(MATS[k]=new R.MeshLambertMaterial({map:tex(k,128,function(g,s){g.fillStyle=c;g.fillRect(0,0,s,s);noise(g,s,500,["#000","#fff"],2);if(sid){g.fillStyle="rgba(0,0,0,.13)";for(var y=0;y<s;y+=10)g.fillRect(0,y,s,1.5)}},2,2)}))}
+function gable(x,y,z,w,d,rh,col){var sh=new R.Shape();sh.moveTo(-d/2-.4,0);sh.lineTo(d/2+.4,0);sh.lineTo(0,rh);sh.lineTo(-d/2-.4,0);var g=new R.ExtrudeGeometry(sh,{depth:w+.7,bevelEnabled:false});g.translate(0,0,-(w+.7)/2);var m=new R.Mesh(g,mt(SEA==="winter"?0xf4f7fa:col));m.rotation.y=Math.PI/2;m.position.set(x,y,z);G.add(m);det(0x34363a,x,y+rh,z,w+.8,.16,.24);det(col,x,y+.02,z+d/2+.38,w+.72,.14,.14)}
+function sign(t,x,y,z){var m=new R.Mesh(new R.PlaneGeometry(2.8,.7),new R.MeshBasicMaterial({map:sgn(t),side:2}));m.position.set(x,y,z);G.add(m)}
+function bld(x,z,w,h,d,seed,type){var f=z+d/2,b=z-d/2,i,r,n,c,kind=type==="konbini"||type==="shop"?type:seed%7===3?"kura":h>8?"apt":"house",accent=[0xc0392b,0x2a6fb0,0x2e7d32,0x8e5a2b][seed%4];
+var wc=["#e4d9c0","#b9c4c9","#c9a88a","#efece4","#a8927c","#d8d2c4"][seed%6];if(kind==="konbini"){h=3.8;wc="#f4f4f2"}if(kind==="kura"){h=Math.min(h,6);wc="#f2efe8"}
+var m=new R.Mesh(new R.BoxGeometry(w,h,d),wallM(wc,kind==="house"));m.position.set(x,h/2,z);G.add(m);det(0x55585c,x,.2,z,w+.2,.4,d+.2);
+if(kind==="house"){var floors=Math.max(1,Math.floor(h/2.7)),cols=Math.max(2,Math.floor(w/2.3));for(r=0;r<floors;r++)for(c=0;c<cols;c++){var wx=x-w/2+(c+.5)*w/cols;if(r||Math.abs(wx-x)>1.3)win(wx,1.6+r*2.6,f+.02,1.2,1.1,1);win(wx,1.6+r*2.6,b-.02,1,1,-1)}
+det(0x5a3a22,x,1.1,f+.05,.9,2.1,.1);det("glass",x,1.2,f+.6,1.7,2.3,1.1);[-.87,.87].forEach(function(o){det(0xdddddd,x+o,1.2,f+1.16,.09,2.4,.09)});det(0xdddddd,x,1.25,f+1.17,.06,2.3,.06);det(0x55585c,x,2.45,f+.65,2,.12,1.4);
+det(0xe8e8e8,x+w/2+.45,.95,z,.6,.8,1.1);det(0x555555,x+w/2+.45,.3,z,.5,.55,.9);[-1,1].forEach(function(o){det(0x9d9b94,x+o*(w/4+.7),.5,f+2.1,w/2-1.4,1,.18)});
+gable(x,h,z,w,d,1.3+rnd(seed)*.9,[0xa23b32,0x2f5d8a,0x3f6b4a,0x444a52][seed%4])}
+else if(kind==="kura"){det(0x2b2b2e,x,.95,z,w+.08,1.9,d+.08);for(i=-w/2+.6;i<w/2;i+=.9)det(0xe8e8e2,x+i,.95,f+.06,.07,1.9,.04);det(0xe8e8e2,x,.95,f+.06,w,.07,.04);win(x,h-1.5,f+.02,1,1,1);det(0x2b2b2e,x,1.1,f+.09,1.3,2.2,.1);gable(x,h,z,w,d,1.8,0x2f3236)}
+else{det(0x6b6e72,x,h+.25,z,w+.25,.5,d+.25);if(SEA==="winter")det(0xf4f7fa,x,h+.56,z,w+.3,.14,d+.3);det(0xc9ccd0,x-w*.2,h+.8,z,1.4,.7,1);
+if(kind==="konbini"){det("glass",x,1.35,f+.04,w*.9,2.3,.08);for(i=0;i<6;i++)det(0xeeeeee,x-w*.45+i*w*.18,1.35,f+.09,.08,2.3,.05);det(0x1f9d55,x,2.85,f+.08,w+.08,.2,.1);det(0xffffff,x,3.05,f+.08,w+.08,.2,.1);det(0x2a6fb0,x,3.25,f+.08,w+.08,.2,.1);sign("コンビニ",x,3.75,f+.2);for(i=-1;i<=1;i++)det(0xffffff,x+i*2.6,.13,f+2.2,.1,.03,2.6)}
+else if(kind==="shop"){det("glass",x,1.35,f+.04,w*.8,2.2,.08);for(i=0;i<5;i++)det(0x3b2a1c,x-w*.4+i*w*.2,1.35,f+.09,.1,2.2,.06);for(i=0;i<4;i++)det(accent,x-1+i*.67,2.3,f+.3,.62,.65,.05);det(accent,x,2.85,f+.6,w*.9,.14,1.2);sign(JP[seed%JP.length],x,3.55,f+.1);
+det(accent,x+w/2-.15,h*.65,f+.35,.18,h*.5,.6);det(0xd62828,x-w*.4,2.1,f+.45,.34,.5,.34);det(0xdddddd,x-w*.3,h-.7,f+.25,.8,.55,.35);for(r=4.7;r<h-.6;r+=2.4)for(c=-1;c<=1;c+=2)win(x+c*w*.22,r,f+.02,1.3,1.1,1)}
+else{for(r=0;r<Math.floor(h/2.8);r++){var y=1.5+r*2.8,cn=Math.max(2,Math.floor(w/2.4));for(c=0;c<cn;c++){var ax=x-w/2+(c+.5)*w/cn;win(ax,y,f+.02,1.3,1.5,1);win(ax,y,b-.02,1,1,-1)}if(r){det(0xbdbdb8,x,y-.95,f+.5,w,.14,1);det(0x55606a,x,y-.15,f+.98,w,.08,.07);for(i=0;i<=8;i++)det(0x55606a,x-w/2+i*w/8,y-.55,f+.98,.05,.8,.05)}}}}
+if(SEA==="winter"&&(kind==="house"||kind==="kura"))for(i=0;i<9;i++){n=.2+rnd(seed+i)*.3;det(0xcfe8ff,x-w/2+i*w/8,h-n/2,f+.42,.05,n,.05)}}
+function station(x,z){bx(14,7,8,0xe8e2d4,x,3.5,z);det(0x55585c,x,7.2,z,14.4,.4,8.4);det("glass",x,2,z+4.05,12,3.4,.1);det("glass",x,5.3,z+4.05,12,1.6,.1);for(var i=-6;i<=6;i+=2){det(0xf2f2ee,x+i,2,z+4.12,.12,3.4,.08);det(0xf2f2ee,x+i,5.3,z+4.12,.1,1.6,.06)}det(0x8a3b2e,x,4,z+5.3,13,.25,2.6);[-6,0,6].forEach(function(o){det(0x777777,x+o,2,z+6.4,.18,4,.18)});if(SEA==="winter")det(0xf4f7fa,x,7.5,z,14.5,.2,8.5);
+var g=spr("弘前駅  Hirosaki Sta.",7,1.3,44,"#1b3b8a","#fff");g.position.set(x,8.4,z+4);G.add(g);WL.push([x-7,x+7,z-4,z+4])}
+function put(k,x,z,i){if(k==="orchard"||k==="castle"){tree(x,z,0,k==="orchard");return}bld(x,z,3.5+rnd(i+13)*3,4+rnd(i+7)*5,4,i,"h")}
+function lamp(x,z,r){bx(.12,4.2,.12,0x44484e,x,2.1,z);bx(1.1,.1,.1,0x44484e,x+r*.5,4.2,z);sp(new R.SphereGeometry(.2,8,6),0xfff2c0,x+r,4.12,z,1);if(NIGHT)glow(x+r,4,z,2.6)}
+function tlight(x,z){bx(.12,3.6,.12,0x44484e,x,1.8,z);bx(.35,1,.3,0x222222,x,3.7,z);[0xff3030,0x555500,0x003300].forEach(function(c,i){sp(new R.SphereGeometry(.1,8,6),c,x,4+(1-i)*.3-.0,z+.17,1)})}
+function upole(x,z){var c=sp(new R.CylinderGeometry(.14,.18,8,8),0x6b5a48,x,4,z);bx(2,.1,.1,0x4a3b2a,x,7.4,z);bx(1.5,.1,.1,0x4a3b2a,x,6.8,z);bx(20,.03,.03,0x111111,x+10,7.4,z)}
+function vend(x,z,i){bx(.9,1.8,.8,[0xd93a3a,0x2a6fb0,0xf2f2f2][i%3],x,.9,z);bx(.7,1,.02,0xfffbe0,x,1.15,z+.41,1)}
+function rsign(x,z,t){bx(.08,2.6,.08,0x888888,x,1.3,z);var m=new R.Mesh(new R.PlaneGeometry(.8,.8),new R.MeshBasicMaterial({map:tex("r"+t,256,function(g,s){g.fillStyle="#fff";g.fillRect(0,0,s,s);g.fillStyle="#d22";if(t==="stop"){g.beginPath();g.moveTo(20,40);g.lineTo(236,40);g.lineTo(128,230);g.fill();g.fillStyle="#fff";g.font="bold 48px sans-serif";g.textAlign="center";g.fillText("止まれ",128,100)}else{g.beginPath();g.arc(128,128,120,0,6.3);g.fill();g.fillStyle="#fff";g.beginPath();g.arc(128,128,86,0,6.3);g.fill();g.fillStyle="#111";g.font="bold 90px sans-serif";g.textAlign="center";g.fillText("30",128,160)}}),side:2}));m.position.set(x,2.7,z);G.add(m)}
+function road(Z){tbx(340,.08,6,"as",0,.04,Z,85,2,asph);[-2.7,2.7].forEach(function(o){bx(340,.01,.12,0xffffff,0,.095,Z+o,1);bx(340,.02,.3,0x222222,0,.085,Z+o*1.07);bx(340,.18,.2,0x9a9a9a,0,.09,Z+o*1.15)});
+for(var x=-162;x<=162;x+=9)bx(3,.01,.16,0xffffff,x,.095,Z,1);for(var i=0;i<8;i++)bx(.55,.01,5.4,0xffffff,-3.2+i*.9,.095,Z,1);bx(.3,.01,2.8,0xffffff,-4.8,.095,Z+1.5,1);
+[-4.1,4.1].forEach(function(o){tbx(340,.14,2.2,"sw",0,.07,Z+o,85,1,sidew)});[[8,1.4],[-12,-1.4]].forEach(function(m){sp(new R.CylinderGeometry(.45,.45,.02,16),0x555a60,m[0],.1,Z+m[1])})}
+function fill(k){var i,x,z,Z=24;
+sp(new R.ConeGeometry(70,46,12),0x6f7f9a,-50,23,-190);sp(new R.ConeGeometry(26,17,12),SEA==="summer"||SEA==="autumn"?0x8a96a6:0xf2f5f8,-50,38,-190);
+for(i=0;i<34;i++){var an=i*.185,bw=8+rnd(i)*10,bh=6+rnd(i+3)*20;bx(bw,bh,8,0x7e8a9a,Math.cos(an)*135,bh/2,Math.sin(an)*135-30)}
+for(i=0;i<6;i++){var cl=sp(new R.SphereGeometry(1,10,8),0xffffff,-90+i*38,70+rnd(i)*14,-110-rnd(i+4)*40,1);cl.scale.set(22,5,8);cl.material.transparent=true;cl.material.opacity=SEA==="winter"?.8:.55}
+if(!NIGHT)glow(60,70,-130,110);
+if(SEA==="winter"){var n=700,pos=new Float32Array(n*3);for(i=0;i<n;i++){pos[i*3]=(rnd(i)-.5)*60;pos[i*3+1]=rnd(i+9)*26;pos[i*3+2]=(rnd(i+19)-.5)*60}var gm=new R.BufferGeometry();gm.setAttribute("position",new R.BufferAttribute(pos,3));SNW=new R.Points(gm,new R.PointsMaterial({color:0xffffff,size:.14,transparent:true,opacity:.9}));G.add(SNW)}
+if(k==="orchard"||k==="castle"){for(i=0;i<45;i++){x=(rnd(i)-.5)*100;z=-8+rnd(i+99)*60;if(Math.hypot(x,z)<8)continue;tree(x,z,0,k==="orchard")}return}
+road(Z);
+for(i=0;i<13;i++){x=-48+i*8;if(i%5===3)continue;bld(x,Z-7.7,5+rnd(i)*3,5+rnd(i+5)*6,5,i,i%2?"shop":"h");bld(x+2,Z+7.7,5+rnd(i+40)*3,5+rnd(i+45)*6,5,i+50,i%3?"shop":"h")}
+for(i=-9;i<=9;i++){x=i*5.2;if(Math.abs(x)>=11)bld(x,-6,4+rnd(i+30)*2,4+rnd(i+31)*4,4,i+30,"h")}
+for(x=-40;x<=40;x+=10){lamp(x,Z-4.6,1);lamp(x+5,Z+4.6,-1);if(x%20===0)upole(x,Z-4.9)}
+tlight(-4.4,Z-3.4);tlight(4.4,Z+3.4);vend(-17,Z-5.4,0);vend(23,Z+5.6,1);rsign(-8,Z-4.4,"stop");rsign(11,Z+4.5,"30");
+var cc=[0xc0392b,0x2a6fb0,0xe8e8e8,0x2e7d32,0xf1c40f,0x333333];for(i=0;i<6;i++){var d=i%2?-1:1,o=mkcar(-50+i*19,Z-d*1.5,cc[i]);TR.push({o:o,d:d,sp:.12+rnd(i)*.06})}
+for(i=0;i<8;i++){var hh=hm([0xe74c3c,0x3498db,0x27ae60,0xf1c40f,0x8e44ad][i%5],[0x2c3e50,0x555555,0x6b4a2b][i%3],[0x111111,0x6b4a2b,0xbbbbbb][i%3],i%2?0xf0c8a0:0xe6b890);hh.g.position.set(-40+i*11,0,Z+(i%2?-4:4)+(i%3-1)*.4);G.add(hh.g);AMB.push({a:hh,x0:-45,x1:45,d:i%2?1:-1,sp:.025+rnd(i+5)*.02})}}
+function ambu(){AMB.forEach(function(m){var a=m.a;a.g.position.x+=m.d*m.sp;if(a.g.position.x>m.x1||a.g.position.x<m.x0)m.d=-m.d;a.g.rotation.y=m.d>0?1.57:-1.57;a.an="walk";a.t+=.22;pose(a)});TR.forEach(function(m){var o=m.o;o.position.x+=m.d*m.sp;o.rotation.y=m.d>0?0:Math.PI;if(o.position.x>500)o.position.x=-500;if(o.position.x<-500)o.position.x=500})}
+function snwu(){if(!SNW||!A.y)return;var p=SNW.geometry.attributes.position,a=p.array,cx=CX,cz=CZ;for(var i=0;i<a.length;i+=3){a[i+1]-=.06+(i%7)*.004;a[i]+=Math.sin(clk*2+i)*.004;if(a[i+1]<0)a[i+1]=26;if(a[i]-cx>30)a[i]-=60;else if(a[i]-cx<-30)a[i]+=60;if(a[i+2]-cz>30)a[i+2]-=60;else if(a[i+2]-cz<-30)a[i+2]+=60}p.needsUpdate=true}
+function env(k,i){var e={sky:0x9fd3f0,gc:0x7fb069,hi:.95},j,q;
+if(k==="town"){e.sky=0x0d1226;e.gc=0x2a2d38;e.hi=.5;
+for(j=-2;j<=2;j++){bld(j*5.2,-5,4.6,5+(j&1)*1.5,3.2,j+10,"shop");sp(new R.SphereGeometry(.28,10,8),0xe02020,j*5.2+1.9,1.8,-3.3,1);bx(2,.5,.1,0xe02020,j*5.2,1.3,-3.47,1)}
+[-4.5,4.5].forEach(function(x){bx(.12,3.6,.12,0x333333,x,1.8,-1.5);sp(new R.SphereGeometry(.25,10,8),0xffe9a8,x,3.7,-1.5,1)});
+var l=new R.PointLight(0xffc27a,1.1,16);l.position.set(0,3.5,0);G.add(l);for(j=-8;j<=8;j+=2.5)bx(1.2,.02,.12,0xdddddd,j,.01,-2.4)}
+else if(k==="station"){e.gc=0x9a9da3;bx(26,2.6,2.2,0x2a6fb0,0,1.5,-6.5);bx(26.1,.4,2.25,0xffffff,0,1.2,-6.5);bx(26.1,.8,2.26,0x1d2b3a,0,2.2,-6.5);
+bx(40,.1,.15,0x555555,0,.05,-4.6);bx(40,.1,.15,0x555555,0,.05,-5.2);bx(40,.02,.2,0xf2c94c,0,.03,-3.2,1);bx(24,.25,6,0xdddddd,0,4.2,-1);
+[-10,10].forEach(function(x){bx(.3,4.2,.3,0x888888,x,2.1,-3.5)});bx(2,.12,.6,0x6b4a2b,5,.5,-1.8)}
+else if(k==="orchard"){e.sky=0xf5b97a;e.gc=0x6fa85a;sp(new R.ConeGeometry(9,8,24),0x7d8fb0,-6,4,-22);
+[-3.5,-7.5].forEach(function(z){for(j=-9;j<=9;j+=4.5)tree(j,z,0x3f8f3a,1)});bx(.9,.5,.9,0xa0743a,-4,.25,2);for(q=0;q<4;q++)sp(new R.SphereGeometry(.14,8,8),0xd62828,-4.2+q*.12,.6,2+(q%2)*.15,1)}
+else if(k==="shop"){e.sky=0xe8edf3;e.gc=0xdfe3e6;bx(24,5,.2,0xf7f7f7,0,2.5,-4);bx(.2,5,16,0xf7f7f7,-12,2.5,4);bx(.2,5,16,0xf7f7f7,12,2.5,4);for(j=-6;j<=6;j+=4)bx(1.6,.1,.4,0xffffff,j,4.4,-2,1);
+for(j=-8;j<=-3;j+=3){bx(2.6,2.2,.6,0xbfc7cf,j,1.1,-3.5);for(q=0;q<6;q++)bx(.35,.4,.3,[0xe74c3c,0xf1c40f,0x3498db][q%3],j-1+q*.4,.5+(q%2)*.8,-3.15)}
+bx(5,1,1.1,0x8a8f98,4,.5,-1.5);bx(.7,.5,.5,0x222222,3,1.25,-1.5);bx(.5,.12,.3,0x3cb371,4.4,1.06,-1.3,1);bx(3,.5,.1,0x2e7d32,0,3.6,-3.85,1)}
+else if(k==="castle"){bx(30,2.2,1.2,0x8a8d92,0,1.1,-7);bx(3,2.8,1.4,0x6e7075,0,1.4,-7);bx(1.6,1.8,.1,0x222222,0,.9,-6.28,1);
+bx(5,2.6,5,0xf4f1ea,5,1.3,-11);bx(3.4,1.8,3.4,0xf4f1ea,5,3.5,-11);var rf=sp(new R.ConeGeometry(2.8,1.8,4),0x3f7d5a,5,5.3,-11);rf.rotation.y=Math.PI/4;
+bx(30,.05,2,0x4aa3d8,0,.03,-4.5);[-7,-4.5,6,8].forEach(function(x){bx(.3,1.8,.3,0x6b4a2b,x,.9,-2.5);sp(new R.SphereGeometry(1.3,12,10),0xf7b6c8,x,2.7,-2.5)})}
+else if(k==="police"){e.gc=0x9a9da3;bx(4,3,3,0xf0f0f0,4,1.5,-3.5);bx(4.4,.3,3.4,0x1b3b8a,4,3.15,-3.5);bx(2,.5,.1,0x1b3b8a,4,2.6,-1.95);sp(new R.SphereGeometry(.22,8,8),0xff2020,4,3.55,-3.5,1);bx(1,2,.1,0x335577,4,1,-1.98);mkcar(-4.5,-3);
+if(i===5)bx(.4,.06,.25,0x5a3a1e,.2,.03,1.2)}
+else if(k==="bank"){e.sky=0xbcd7ee;e.gc=0x9a9da3;var wc=0xd8cdb4,wh=2.6;
+wl(-8,-1.5,-4.3,-3.7,wh,wc);wl(1.5,8,-4.3,-3.7,wh,wc);wl(-8,8,-16.3,-15.7,wh,wc);wl(-8.3,-7.7,-16,-4,wh,wc);wl(7.7,8.3,-16,-4,wh,wc);
+wl(-8,-2,-13.3,-12.7,wh,0x8a8d92);wl(2,8,-13.3,-12.7,wh,0x8a8d92);wl(-6,-2,-9.3,-8.7,1.1,0x7a5230);wl(2,6,-9.3,-8.7,1.1,0x7a5230);
+bx(16,.05,12,0xe8e2d0,0,.03,-10);bx(2.2,.02,11,0xa02828,0,.05,-9.5);bx(12,.02,3,0x4a4a52,0,.05,-14.5);
+for(var j=0;j<6;j++)bx(.8,.5,.5,0x3cb371,-2+j*.8,.25,-15);for(j=0;j<3;j++)bx(.9,.35,.4,0xffd700,-6+j*1,.2,-14.8);bx(1,.7,.8,0x8a6a3a,5.5,.35,-14.8);
+var tl=hm(0x2a6fb0,0x222222,0x222222,0xf0c8a0);tl.g.position.set(-4,0,-10.2);G.add(tl.g);var t2=hm(0x2a6fb0,0x222222,0x6b4a2b,0xe6b890);t2.g.position.set(4,0,-10.2);G.add(t2.g);
+var sg=spr("🏦 Hirosaki Bank",3.8,.8,40,"#1b3b8a","#ffffff");sg.position.set(0,3.5,-3.9);G.add(sg);
+bx(130,.06,3.2,0x555a60,0,.04,3);for(j=-6;j<=6;j++){if(Math.abs(j*5.2)<10.5)continue;put("town",j*5.2,-9,j+40)}}
+else{e.sky=0xe6e9ee;e.gc=0xb9854f;e.hi=1;bx(24,5,.2,0xf3ede2,0,2.5,-4);bx(.2,5,16,0xf3ede2,-12,2.5,4);bx(.2,5,16,0xf3ede2,12,2.5,4);bx(3,2,.05,0x9fd3f0,-3,2.8,-3.85,1);bx(3.2,.15,.1,0x5a3a1e,-3,1.75,-3.8);bx(3,.5,1.6,0x4a6fa5,-7,.3,-2.8);bx(2,.1,1.2,0x7a5230,2,.9,-2.8);bx(.15,.9,.15,0x7a5230,1.1,.45,-2.4);bx(.15,.9,.15,0x7a5230,2.9,.45,-2.4);bx(1.6,3.4,.15,0x5a3a1e,7,1.7,-3.8)}
+if(i===8){sp(new R.TorusGeometry(.4,.05,8,18),0x222222,.2,.4,1.8);sp(new R.TorusGeometry(.4,.05,8,18),0x222222,1.3,.4,1.8);bx(1.1,.08,.08,0x2266cc,.75,.75,1.8)}
+if(!NOFILL&&k!=="shop"&&k!=="home"&&k!=="bank")try{fill(k)}catch(er){}return e}
+function scene(k,i){NIGHT=k==="town";AMB=[];TR=[];SNW=null;if(i>=0&&st)SEA=["spring","summer","autumn","winter"][Math.floor((st.day-1)/3)%4];else if(!st)SEA="winter";MV=[];WL=[];BK=0;LK=0;SNAP=1;PEND=0;CH=0;MK=null;clr();BD=(k==="shop"||k==="home")?[-11,11,-3.2,8]:k==="bank"?[-38,38,-15.6,40]:[-38,38,-3.2,40];while(G.children.length)G.remove(G.children[0]);A={};car=null;SC={k:k,i:i};
+var e=env(k,i);if(k!=="shop"&&k!=="home"&&k!=="town"&&k!=="bank")e.sky=SKS[SEA];sc.background=new R.Color(e.sky);sc.fog=new R.Fog(e.sky,45,170);hemi.intensity=e.hi;sun.intensity=e.hi*.5;GR=bx(600,.4,600,e.gc,0,-.2,0);if(k!=="shop"&&k!=="home"){var asp=k==="town"||k==="station"||k==="police";GR.material=new R.MeshLambertMaterial({map:tex("g"+(asp?"a":"g")+SEA,256,function(g,s){g.fillStyle=asp?(SEA==="winter"?"#cfd5da":"#585c62"):hex(GCS[SEA]);g.fillRect(0,0,s,s);noise(g,s,1500,["#000","#fff"],2)},150,150)})}
+var o=OUT[k],y=A.y=hm(0xe74c3c,0x2c3e50,0x1a1a1a,0xf0c8a0),n=A.n=hm(o[0],o[1],[0x222222,0x6b4a2b,0xbbbbbb][(i+3)%3],[0xf0c8a0,0xe6b890][(i+2)%2]);
+y.g.position.set(-1.7,0,0);y.g.rotation.y=Math.PI/2;n.g.position.set(9,0,0);n.g.rotation.y=-Math.PI/2;G.add(y.g);G.add(n.g);G.traverse(function(o){if(o.isMesh){o.castShadow=o!==GR&&Math.abs(o.position.x)<40&&Math.abs(o.position.z)<40;o.receiveShadow=true}});
+var rn=new R.Mesh(new R.RingGeometry(.5,.7,24),new R.MeshBasicMaterial({color:0xffd23f,side:2}));rn.rotation.x=-Math.PI/2;rn.position.y=.03;y.g.add(rn);
+var yl=spr("YOU",.9,.34,34,"#ffd23f","#111");yl.position.y=2.35;y.g.add(yl);
+n.g.visible=i>=0;if(i>=0){if(BUMP.indexOf(i)>=0){n.g.position.set(11,0,0);CH=1}else go(n,3.2,-.5,.06,function(){faceT(n,y);an(n,"wave");MK=spr("!",.7,.7,56,"#ffd23f","#111");MK.position.y=2.9;n.g.add(MK)})}}
+function cop(){car=mkcar(16,-2.4);car.tx=3.5}
+function act(k,r){clr();var y,n,o;
+if(k==="arrest"||k==="cheer"||k==="sad"){scene(k==="arrest"?"police":k==="cheer"?"castle":"home",-1)}
+y=A.y;n=A.n;if(!y)return;LK=1;y.man=0;say(y,0);say(n,0);var nx=n.g.position.x;
+if(k==="arrest"){n.g.visible=true;n.g.position.set(11,0,-.4);car=mkcar(16,-2.4);car.tx=2.5;an(y,"sad");o=A.o=hm(0x1b3b8a,0x1b2a4a,0x111111,0xf0c8a0);G.add(o.g);o.g.position.set(11,0,.4);
+go(n,-.2,-.5,.07,function(){faceT(n,y)});go(o,-.2,.6,.07,function(){faceT(o,y);say(o,"You are under arrest.")})}
+else if(k==="foot"){say(y,"RUN!");go(y,-45,3,.17);var p1=mkcar(16,-2.4);MV.push({o:p1,fo:y.g,sp:r?.12:.22});if(r)at(4500,fugitive);else at(3000,function(){arrest("caught")})}
+else if(k==="car"){var vc=mkcar(y.g.position.x+1.5,y.g.position.z,0x2c6fbb),mo={o:vc,tx:-95,tz:16,sp:.3,cy:1};y.g.visible=false;MV.push(mo);MV.push({o:mkcar(16,-2.4),fo:vc,sp:r?.2:.45});MV.push({o:mkcar(19,2),fo:vc,sp:r?.18:.4});
+if(r)at(5500,fugitive);else{at(1800,function(){mo.sp=0;vc.rotation.z=.25});at(3300,function(){arrest("crash")})}}
+else if(k==="bankrun"){say(y,"ALARM!");go(y,0,7,.13,function(){say(y,0);cop()})}
+else if(k==="cheer"){an(y,"cheer");say(y,"A peaceful life!")}else if(k==="sad"){an(y,"sad");say(y,"Tough days ahead...")}
+else if(k==="hit"){go(y,nx+(y.g.position.x<nx?-1.1:1.1),n.g.position.z,.07,function(){faceT(y,n);an(y,"punch");say(n,"Ouch!");at(1500,function(){an(n,"fall");say(n,0);at(900,function(){an(y,"idle");say(y,"What have I done?");cop()})})})}
+else if(k==="steal"){an(n,"shout");say(n,"Thief! Stop!");go(y,-16,0,.17);at(600,function(){go(n,-16,0,.11)});at(1800,cop)}
+else if(k==="police"){o=A.o=hm(0x1b3b8a,0x1b2a4a,0x111111,0xf0c8a0);G.add(o.g);o.g.position.set(11,0,.5);go(o,y.g.position.x+1.3,y.g.position.z,.08,function(){faceT(o,y);say(o,"Understood. Thank you.");an(y,"give")})}
+else if(k==="work"){say(n,"Great job! Thank you!");bx(.5,.4,.4,0xa0743a,0,.15,.35,0,y.b);go(y,-9,0,.045);y.an="carry"}
+else if(k==="arg"){an(y,"shout");say(y,"Back off!");go(n,nx+(nx>=y.g.position.x?1.4:-1.4),n.g.position.z,.05,function(){faceT(n,y);an(n,"idle");say(n,"Whoa, calm down!")})}
+else if(k==="run"){go(y,-16,0,.15);say(y,"(runs away)");if(r&&r[4])at(1800,cop)}
+else if(k==="bow"){an(y,"bow");at(2000,function(){an(y,"idle");say(n,"...Hmph. Fine.");go(n,12,0,.05)})}}
+function kind(r,l){if(r[4]==="kill"||r[4]==="assault"||r[4]==="violent")return"hit";if(r[4]==="intimidate")return"arg";if(r[4]==="defame")return"arg";if(r[4]==="dui"||r[4]==="hitrun")return"run";if(r[4])return"steal";if(/police|110|report|hand|officer/i.test(l))return"police";if(r[0]>0)return"work";if(/run|sleep|night/i.test(l))return"run";if(/shout|threat/i.test(l))return"arg";return"bow"}
+function init3d(){var el=document.getElementById("c3"),W=el.clientWidth||340,H=Math.round(W*.85);
+rd=new R.WebGLRenderer({antialias:true});rd.shadowMap.enabled=true;rd.toneMapping=R.ACESFilmicToneMapping;rd.toneMappingExposure=1.05;rd.shadowMap.type=R.PCFSoftShadowMap;rd.setPixelRatio(Math.min(devicePixelRatio||1,/Mobi|Android/i.test(navigator.userAgent)?2:2.5));rd.setSize(W,H);el.appendChild(rd.domElement);
+sc=new R.Scene();cam=new R.PerspectiveCamera(45,W/H,.1,1800);G=new R.Group();sc.add(G);hemi=new R.HemisphereLight(0xffffff,0x556655,.9);sc.add(hemi);sun=new R.DirectionalLight(0xffffff,.5);sun.position.set(6,12,8);sc.add(sun);sc.add(sun.target);sun.castShadow=true;sun.shadow.mapSize.set(/Mobi|Android/i.test(navigator.userAgent)?1024:2048,/Mobi|Android/i.test(navigator.userAgent)?1024:2048);var sh2=sun.shadow.camera;sh2.left=-16;sh2.right=16;sh2.top=16;sh2.bottom=-16;sh2.near=1;sh2.far=70;sun.shadow.bias=-.0005;T=1;
+(function loop(){requestAnimationFrame(loop);clk+=.016;
+var Y=A.y;if(Y&&!LK&&!Y.mv&&!(DRV&&Y===PL)){var ix=KB.d-KB.a+JX,iz=KB.s-KB.w+JZ,mm=Math.hypot(ix,iz);
+if(mm>.12){if(mm>1){ix/=mm;iz/=mm}var sn=Math.sin(CY),cs=Math.cos(CY),wx=ix*cs+iz*sn,wz=-ix*sn+iz*cs,P0=Y.g.position;
+var rn=KB.sh||Math.hypot(JX,JZ)>.9,sv=DRV?(rn?1.4:.7):(rn?.2:.09);if(A.y===PL)BD=[-515,515,-400,400];var nx=Math.max(BD[0],Math.min(BD[1],P0.x+wx*sv)),nz=Math.max(BD[2],Math.min(BD[3],P0.z+wz*sv));if(!hit(nx,P0.z))P0.x=nx;if(!hit(P0.x,nz))P0.z=nz;if(A.y===PL){P0.x=Math.max(-515,Math.min(515,P0.x));P0.z=Math.max(-400,Math.min(400,P0.z))}
+var N=A.n;if(N&&N.g.visible){var ddx=P0.x-N.g.position.x,ddz=P0.z-N.g.position.z,dd=Math.hypot(ddx,ddz);if(dd<.8&&dd>0){P0.x=N.g.position.x+ddx/dd*.8;P0.z=N.g.position.z+ddz/dd*.8}}
+Y.g.rotation.y=Math.atan2(wx,wz);Y.man=1;Y.an=rn?"run":"walk"}
+else if(Y.man){Y.man=0;if(Y.an==="walk"||Y.an==="run"){Y.an="idle";Y.t=0}}}
+
+mvu();ambu();snwu();var N3=A.n,Y3=A.y;if(CH&&N3&&Y3){var cx=Y3.g.position.x-N3.g.position.x,cz=Y3.g.position.z-N3.g.position.z,cd=Math.hypot(cx,cz);if(cd>1.05){N3.g.position.x+=cx/cd*.05;N3.g.position.z+=cz/cd*.05;N3.g.rotation.y=Math.atan2(cx,cz);N3.an="walk";N3.man=1}else trig()}
+if(MK)MK.position.y=2.9+Math.sin(clk*4)*.12;
+var tb=null;if(tb){var sh=!!((BK===1&&Y3&&Math.hypot(Y3.g.position.x,Y3.g.position.z+14)<2.8)||PEND&&MK&&N3&&Y3&&Math.hypot(Y3.g.position.x-N3.g.position.x,Y3.g.position.z-N3.g.position.z)<2.6);if(sh!==TS){TS=sh;tb.style.display=sh?"block":"none";tb.textContent=BK===1?"💰 Take the money":"💬 Talk"}}
+for(var q in A){var a=A[q];if(!a||!a.g)continue;a.t+=(a.mv||a.man)?(a.an==="run"?.4:.25):({punch:.35,shout:.2,cheer:.2,fall:.2,flinch:.2}[a.an]||.06);
+if(a.mv){var dx=a.tx-a.g.position.x,dz=a.tz-a.g.position.z,d=Math.hypot(dx,dz);if(d>.06){var s=Math.min(d,a.sp);a.g.position.x+=dx/d*s;a.g.position.z+=dz/d*s;a.g.rotation.y=Math.atan2(dx,dz)}else{a.mv=0;a.an="idle";a.t=0;var cb=a.cb;a.cb=null;if(cb)cb()}}
+pose(a)}
+if(car){car.position.x+=(car.tx-car.position.x)*.05;var f=Math.floor(clk*5)%2==0;car.l1.visible=f;car.l2.visible=!f}
+var tg=A.y?A.y.g.getWorldPosition(WP):{x:0,z:0},hh=7*Math.cos(CP),gx=tg.x+Math.sin(CY)*hh,gz=tg.z+Math.cos(CY)*hh,gy=1.6+7*Math.sin(CP);if(SNAP){cam.position.set(gx,gy,gz);SNAP=0}else{cam.position.x+=(gx-cam.position.x)*.12;cam.position.z+=(gz-cam.position.z)*.12;cam.position.y+=(gy-cam.position.y)*.12}cam.lookAt(tg.x,1.4,tg.z);
+sun.position.set(tg.x+8,18,tg.z+10);sun.target.position.set(tg.x,0,tg.z);
+var mc=document.getElementById("mm");if(mc&&A.y){var g2=mc.getContext("2d"),bw=BD[1]-BD[0],bz=BD[3]-BD[2],px=(tg.x-BD[0])/bw*80+5,pz=(tg.z-BD[2])/bz*80+5;g2.clearRect(0,0,90,90);
+if(A.n&&A.n.g.visible){var nx2=(A.n.g.position.x+G.position.x-BD[0])/bw*80+5,nz2=(A.n.g.position.z+G.position.z-BD[2])/bz*80+5;g2.fillStyle=MK?"#ffd23f":"#4aa3ff";g2.beginPath();g2.arc(Math.max(4,Math.min(86,nx2)),Math.max(4,Math.min(86,nz2)),4,0,6.3);g2.fill()}
+g2.strokeStyle="#fff";g2.lineWidth=2;g2.beginPath();g2.moveTo(px,pz);g2.lineTo(px+Math.sin(A.y.g.rotation.y)*8,pz+Math.cos(A.y.g.rotation.y)*8);g2.stroke();g2.fillStyle="#ff5a4d";g2.beginPath();g2.arc(px,pz,4,0,6.3);g2.fill()}carphys();tick();side();rd.render(sc,cam)})();
+addEventListener("resize",function(){var w=el.clientWidth;if(w){rd.setSize(w,Math.round(w*.85));cam.aspect=w/Math.round(w*.85);cam.updateProjectionMatrix()}})}
+var LK=0,SNAP=1,CY=0,JX=0,JZ=0,KB={w:0,a:0,s:0,d:0,sh:0},PEND=0,CH=0,BK=0,WL=[],MV=[],MK=null,TS=false,BUMP=[0,6,7],BD=[-38,38,-3.2,40],CP=.35,GR=null;
+S.forEach(function(q,i){if(q.say){SAY[i]=q.say;IA[i]=q.ia;SPK[i]=q.spk;if(q.bump)BUMP.push(i)}});
+function mvu(){MV.forEach(function(m){var o=m.o,tx=m.fo?m.fo.position.x:m.tx,tz=m.fo?m.fo.position.z:m.tz,dx=tx-o.position.x,dz=tz-o.position.z,d=Math.hypot(dx,dz);if((d>1.6||!m.fo)&&d>.1){var sv=Math.min(d,m.sp);o.position.x+=dx/d*sv;o.position.z+=dz/d*sv;o.rotation.y=-Math.atan2(dz,dx)}
+if(o.l1&&!o.civ){var f=Math.floor(clk*5)%2==0;o.l1.visible=f;o.l2.visible=!f}if(m.cy&&A.y)A.y.g.position.set(o.position.x,.3,o.position.z)})}
+function hit(x,z){var m=DRV?1.3:.35;return WL.some(function(r){return x>r[0]-m&&x<r[1]+m&&z>r[2]-m&&z<r[3]+m})}
+function wl(x0,x1,z0,z1,h,c){WL.push([x0,x1,z0,z1]);bx(x1-x0,h,z1-z0,c,(x0+x1)/2,h/2,(z0+z1)/2)}
+function bankGo(){if(!T)return apply([30000,30,100,-40,"robbery","You flee with cash while alarms ring."],"Rob the bank");
+scene("bank",-3);BK=1;A.y.g.position.set(0,0,9);A.y.g.rotation.y=Math.PI;SNAP=1;
+document.getElementById("main").innerHTML='<div class="day">🏦 Hirosaki Bank</div><p class="tx">The bank is quiet. The cash is in the vault at the back. Is this really what you want?</p>'+TB+'<p class="sub">Walk inside and reach the money, then tap Take the money.</p><button class="ch" onclick="bankQuit()">⬅ Give up and walk away</button>'}
+function bankQuit(){BK=0;apply([0,-8,2,5,"","You turn around and walk away. The moment passes."],"Give up")}
+function rob(){BK=0;LK=1;apply([30000,30,100,-40,"robbery","You grab the cash. The alarm screams and police are on the way."],"Take the money");if(T)act("bankrun")}
+function talk(){if(BK===1)return rob();if(PEND&&MK)trig()}
+function trig(){if(!PEND)return;PEND=0;CH=0;var y=A.y,n=A.n,i=SC.i;if(MK){n.g.remove(MK);MK=null}n.man=0;faceT(n,y);faceT(y,n);an(n,IA[i]);LK=1;y.man=0;
+if(BUMP.indexOf(i)>=0){var bx0=y.g.position.x-n.g.position.x,bz0=y.g.position.z-n.g.position.z,bl=Math.hypot(bx0,bz0)||1;y.g.position.x+=bx0/bl*.5;y.g.position.z+=bz0/bl*.5;an(y,"flinch")}
+say(SPK[i]?y:n,SAY[i]);at(800,begin)}
+
+(function(){var KM={shift:"sh",w:"w",arrowup:"w",s:"s",arrowdown:"s",a:"a",arrowleft:"a",d:"d",arrowright:"d"};
+function kk(e,v){if(document.activeElement&&document.activeElement.tagName==="INPUT")return;var k=KM[e.key.toLowerCase()];if(k){KB[k]=v;e.preventDefault()}}
+addEventListener("keydown",function(e){kk(e,1);if((e.key==="f"||e.key==="F")&&!(document.activeElement&&document.activeElement.tagName==="INPUT"))drive();if((e.key==="e"||e.key==="E")&&!(document.activeElement&&document.activeElement.tagName==="INPUT"))talk()});addEventListener("keyup",function(e){kk(e,0)});
+var js=document.getElementById("js"),kn=js.firstChild,c3=document.getElementById("c3"),jid=null,dx0=null,dy0=0;
+function jm(e){var r=js.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2,m=Math.hypot(x,y),R0=r.width/2;if(m>R0){x*=R0/m;y*=R0/m}JX=x/R0;JZ=y/R0;kn.style.transform="translate("+x+"px,"+y+"px)"}
+js.addEventListener("pointerdown",function(e){jid=e.pointerId;js.setPointerCapture(jid);jm(e);e.stopPropagation()});
+js.addEventListener("pointermove",function(e){if(e.pointerId===jid)jm(e)});
+function ju(e){if(e.pointerId===jid){jid=null;JX=JZ=0;kn.style.transform=""}}
+js.addEventListener("pointerup",ju);js.addEventListener("pointercancel",ju);
+c3.addEventListener("pointerdown",function(e){if(js.contains(e.target)||e.target.tagName==="BUTTON")return;dx0=e.clientX;dy0=e.clientY;c3.setPointerCapture(e.pointerId)});
+c3.addEventListener("pointermove",function(e){if(dx0!==null){CY-=(e.clientX-dx0)*.008;CP=Math.max(.1,Math.min(1,CP+(e.clientY-dy0)*.004));dx0=e.clientX;dy0=e.clientY}});
+c3.addEventListener("pointerup",function(){dx0=null});c3.addEventListener("pointercancel",function(){dx0=null})})();
+var SPOT={home:[180,165],shop:[-70,60],town:[70,60],station:[215,55],police:[180,-50],castle:[-70,-50],orchard:[-320,155],bank:[0,62]},WD=null,WSEA="",PL=null,MC=null,DRV=0,NOFILL=0,ACT="",NP=null,WP=null,CX=0,CZ=0;
+function buildWorld(){if(WSEA===SEA)return;WSEA=SEA;var keep=G,j,k,i,x;if(WD)sc.remove(WD);WD=new R.Group();sc.add(WD);AMB=[];TR=[];WL=[];DET={};NOFILL=1;NIGHT=false;
+sc.background=new R.Color(SKS[SEA]);sc.fog=new R.Fog(SKS[SEA],150,620);hemi.intensity=.95;sun.intensity=.5;
+G=WD;GR=bx(2400,.4,2400,GCS[SEA],0,-.2,0);road(-20);road(18);
+G=new R.Group();G.rotation.y=Math.PI/2;G.position.y=.004;WD.add(G);road(-30);road(30);
+["town","station","orchard","castle","police","bank"].forEach(function(k){var s=SPOT[k],a=WL.length;G=new R.Group();G.position.set(s[0],0,s[1]);WD.add(G);env(k,k==="bank"?-3:0);for(j=a;j<WL.length;j++){var r=WL[j];WL[j]=[r[0]+s[0],r[1]+s[0],r[2]+s[1],r[3]+s[1]]}});
+G=WD;bld(SPOT.home[0],SPOT.home[1]-6,8,5,5,4,"h");bld(SPOT.shop[0],SPOT.shop[1]-6,9,5,5,3,"konbini");station(238,50);
+[["home",-4,4,-8.5,-3.5],["shop",-4.5,4.5,-8.5,-3.5],["police",2,6,-5,-2],["station",-13,13,-8,-5],["castle",-15,15,-8,-6]].forEach(function(c){var p=SPOT[c[0]];WL.push([p[0]+c[1],p[0]+c[2],p[1]+c[3],p[1]+c[4]])});
+for(k in SPOT){var g=spr(L[k]?L[k][3]+" "+L[k][2]:"🏦 Bank",5,1.2,40,"#1b3b8a","#fff");g.position.set(SPOT[k][0],7,SPOT[k][1]-4);WD.add(g)}
+i=0;[].forEach(function(z){for(x=-76;x<=76;x+=9){i++;if(Math.abs(Math.abs(x)-30)<8)continue;var near=false;for(var q in SPOT){if(Math.abs(x-SPOT[q][0])<15&&z>SPOT[q][1]-20&&z<SPOT[q][1]+10)near=true}if(near)continue;
+if(z===52||x>40&&z<-20){tree(x,z,0,x>40);continue}bld(x,z,6,4+rnd(i)*6,5,i,i%3?"h":"shop");WL.push([x-3,x+3,z-2.5,z+2.5])}});
+for(x=-70;x<=70;x+=14){lamp(x,13.4,1);lamp(x+7,-15.4,-1);upole(x,22.9)}
+tlight(-34,14);tlight(34,22);vend(-6,12.8,0);vend(18,23,1);rsign(-24,13.5,"stop");rsign(24,22.6,"30");
+
+for(i=0;i<6;i++){var d=i%2?-1:1;TR.push({o:mkcar(-70+i*25,(i<3?18:-20)-d*1.5,[0xc0392b,0x2e7d32,0xe8e8e8,0xf1c40f,0x333333,0x8e44ad][i]),d:d,sp:.12+rnd(i)*.06})}
+for(i=0;i<9;i++){var h=hm([0x3498db,0x27ae60,0xf1c40f,0x8e44ad][i%4],0x2c3e50,[0x111111,0x6b4a2b,0xbbbbbb][i%3],0xf0c8a0);h.g.position.set(-70+i*16,0,(i%3<2?18:-20)+(i%2?-4:4));WD.add(h.g);AMB.push({a:h,x0:-75,x1:75,d:i%2?1:-1,sp:.03})}
+SNW=null;if(SEA==="winter"){var n=700,a=new Float32Array(n*3);for(i=0;i<n;i++){a[i*3]=(rnd(i)-.5)*60;a[i*3+1]=rnd(i+9)*26;a[i*3+2]=(rnd(i+19)-.5)*60}var gm=new R.BufferGeometry();gm.setAttribute("position",new R.BufferAttribute(a,3));SNW=new R.Points(gm,new R.PointsMaterial({color:0xffffff,size:.14}));WD.add(SNW)}
+try{hiro()}catch(er){console.error(er)}G=WD;
+WD.traverse(function(o){if(o.isMesh){o.castShadow=o!==GR;o.receiveShadow=true}});try{big()}catch(er){console.error(er)}try{flushDet()}catch(er){console.error(er)}NOFILL=0;G=keep}
+function big(){var o=new R.Object3D(),B=[[],[],[]],F=[],RD=[],LN=[],TK=[],LF=[],x,z,i,n=0,HZ=[-330,-210,-90,-20,18,92,210,330],VX=[-390,-250,-110,-30,30,110,250,390];
+function inst(geo,mat,list){var m=new R.InstancedMesh(geo,mat,list.length);list.forEach(function(p,i){o.position.set(p[0],p[1],p[2]);o.scale.set(p[3],p[4],p[5]);o.updateMatrix();m.setMatrixAt(i,o.matrix)});m.frustumCulled=false;WD.add(m)}
+HZ.forEach(function(z){RD.push([0,.02,z,1040,.04,7]);for(var x=-510;x<=510;x+=12)if(Math.abs(x)>170)LN.push([x,.06,z,4,.02,.2])});
+VX.forEach(function(x){RD.push([x,.024,0,7,.04,820]);for(var z=-400;z<=400;z+=12)if(Math.abs(z)>170)LN.push([x,.064,z,.2,.02,4])});
+var AV=[[-70,170,14,16],[70,-55,18,18],[-180,-45,22,16],[70,-150,34,18],[-215,150,20,88],[-320,150,40,90],[-70,-55,40,34],[250,151,180,9]];for(var k in SPOT)AV.push([SPOT[k][0],SPOT[k][1]-4,32,24]);G=WD;
+for(x=-506;x<=506;x+=22)for(z=-390;z<=390;z+=20){n++;if(AV.some(function(a){return Math.abs(x-a[0])<a[2]&&Math.abs(z-a[1])<a[3]}))continue;if(HZ.some(function(r){return Math.abs(z-r)<9})||VX.some(function(r){return Math.abs(x-r)<12}))continue;
+if(Math.abs(x)>320||Math.abs(z)>250){for(i=0;i<2;i++){var tx=x-5+i*10,tz=z+(rnd(n+i)-.5)*8;TK.push([tx,1,tz,.4,2,.4]);LF.push([tx,3,tz,2.2,1.9,2.2])}continue}
+if(Math.abs(x)<135&&Math.abs(z)<115){bld(x,z,8,4+rnd(n)*6,6,n,n%3?"h":"shop");WL.push([x-4,x+4,z-3,z+3]);continue}
+var w=8+rnd(n)*5,h=4+rnd(n+3)*7;B[n%3].push([x,h/2,z,w,h,7]);F.push([x,h+1.2,z,w*.74,2.4,5.4]);det("glass",x-w*.27,1.7,z+3.55,1.4,1.1,.1);det("glass",x+w*.27,1.7,z+3.55,1.4,1.1,.1);det(0x5a3a22,x,1.05,z+3.55,.9,2.1,.1);if(h>6){det("glass",x-w*.27,4.6,z+3.55,1.4,1.1,.1);det("glass",x+w*.27,4.6,z+3.55,1.4,1.1,.1)}WL.push([x-w/2,x+w/2,z-3.5,z+3.5])}
+var box=new R.BoxGeometry(1,1,1),roof=new R.ConeGeometry(1,1,4);roof.rotateY(Math.PI/4);
+B.forEach(function(l,k){inst(box,new R.MeshLambertMaterial({map:facade(4,3,k,0)}),l)});
+[0x8b3a32,0x2f5d8a,0x444a52].forEach(function(c,k){inst(roof,M(SEA==="winter"?0xf4f7fa:c),F.filter(function(q,i){return i%3===k}))});inst(box,M(SEA==="winter"?0x62666c:0x3b3e43),RD);inst(box,M(0xffffff),LN);inst(box,M(0x5a4026),TK);inst(new R.IcosahedronGeometry(1,1),M(LC[SEA]),LF)}
+function hiro(){var i,j,x,z,q=Math.PI/4,roof=SEA==="winter"?0xf4f7fa:0x37474f;
+function cone(r,h,s,c,x,y,z,ry){var m=sp(new R.ConeGeometry(r,h,s),c,x,y,z);m.rotation.y=ry||0;if(r>40)m.material.fog=false}
+function sign(t,x,y,z){var g=spr(t,9,1.8,36,"#7a1f1f","#fff");g.position.set(x,y,z);G.add(g)}
+var OX=0,OZ=0;function off(dx,dz){OX=dx;OZ=dz;G=new R.Group();G.position.set(dx,0,dz);WD.add(G)}
+function block(x,z,w,d){x+=OX;z+=OZ;WL.push([x-w/2,x+w/2,z-d/2,z+d/2])}
+[-90,92].forEach(road);G=new R.Group();G.rotation.y=Math.PI/2;G.position.y=.006;WD.add(G);road(-110);road(110);G=WD;
+off(10,238);for(i=0;i<5;i++){var s=5.6-i*.6;bx(s,1.8,s,0xa8342a,-80,1+i*2.7,-68);cone(s*1.05,1,4,roof,-80,2.4+i*2.7,-68,q)}bx(.2,3,.2,0xc9a227,-80,15,-68);block(-80,-68,6,6);sign("🛕 Saishoin Five-Story Pagoda",-80,19,-68);
+off(-10,13);bx(8,6,10,0x9c4a36,80,3,-68);cone(7,3.5,4,roof,80,7.7,-68,q);bx(3,10,3,0x9c4a36,75,5,-62);cone(2.4,2.5,4,roof,75,11.2,-62,q);bx(.2,1.6,.2,0xffffff,75,13.2,-62);bx(.9,.2,.2,0xffffff,75,13.4,-62);block(79,-67,11,12);sign("⛪ Brick Church",80,16,-68);
+off(-100,-94);bx(12,6,6,0xf1ead8,-80,3,48);cone(8,2.5,4,0x2f6b4f,-80,7.2,48,q);[-86,-74].forEach(function(x){bx(3.4,8,3.4,0xf1ead8,x,4,50);cone(2.6,3,8,0x2f6b4f,x,9.5,50)});for(x=-84;x<=-76;x+=2)bx(1,1.6,.1,0x3b5b7a,x,3,51.05);block(-80,49,16,7);sign("📚 Old City Library",-80,13,49);
+off(70,-216);[-14,0,14].forEach(function(x,n){bx(6,1.2,3,0x5a3a1e,x,1,66);[-2.4,2.4].forEach(function(o){sp(new R.TorusGeometry(.7,.18,8,16),0x222222,x+o,.8,67.6)});
+var f=new R.Mesh(new R.CircleGeometry(3.6,28,0,Math.PI),new R.MeshBasicMaterial({side:2,map:tex("nep"+n,256,function(g){var c=["#d7263d","#f4a300","#1b4f9c","#fff3d0","#111"];for(var k=0;k<26;k++){g.fillStyle=c[(k+n)%5];g.beginPath();g.arc(128+Math.cos(k*2.4)*k*3.6,150+Math.sin(k*2.4)*k*3,46-k,0,6.3);g.fill()}})}));f.position.set(x,2.2,66);G.add(f);sp(new R.TorusGeometry(3.6,.18,8,28,Math.PI),0xffd23f,x,2.2,66);glow(x,4,66.3,5);block(x,66,6.5,3.4)});sign("🏮 Hirosaki Neputa Festival",0,8.5,66);
+off(-81,150);for(j=0;j<7;j++){z=-72+j*24;bx(9,4,7,0x6b4a2b,-134,2,z);cone(7.5,3,4,roof,-134,5.5,z,q);bx(2,3,.2,0x2b1d12,-134,1.5,z+3.6);block(-134,z,9,7);tree(-126,z+10,0,false)}sign("⛩️ Zenringai Temple Street",-132,11,-4);
+off(-462,150);for(x=128;x<=160;x+=16)for(z=-78;z<=72;z+=15)tree(x,z,0,true);sign("🍎 Aomori Apple Orchards",142,9,0);
+off(-70,-12);bx(48,.06,4,0x3f8fc4,0,.1,-62);[-25,25].forEach(function(x){bx(4,.06,32,0x3f8fc4,x,.1,-46)});bx(3.4,.35,5,0xb02a2a,0,.2,-62);[-1.7,1.7].forEach(function(x){bx(.15,1,5,0xb02a2a,x,.8,-62)});for(x=-24;x<=24;x+=8)tree(x,-68,0,false);sign("🌸 Hirosaki Park & Moat",0,11,-60);
+off(70,56);for(x=-24;x<=24;x+=12){bx(.18,4.4,.18,0x44484e,x,2.2,11);var b=spr("土手町",2,.8,150,"#c0392b","#fff");b.position.set(x,4.6,11);G.add(b)}
+off(250,28);bx(340,.1,.25,0x555555,0,.1,122);bx(340,.1,.25,0x555555,0,.1,124);[-12,1,14].forEach(function(x){bx(12,3,3,0xe8862e,x,2,123);bx(11,1,3.05,0x22303f,x,2.5,123);bx(12.05,.3,3.05,0xffffff,x,1.3,123)});block(1,123,40,3.2);sign("🚃 Konan Railway",1,7,123);
+off(-500,-80);cone(140,85,18,0x6b7c99,-130,42,-700);cone(48,29,18,0xf2f5f8,-130,70.5,-700);sign("⛰️ Mt. Iwaki",-95,40,-240);
+off(0,0);var n=200;[].forEach(function(z){for(x=-98;x<=98;x+=14){n++;var a=Math.abs(x);if(Math.abs(a-110)<8||Math.abs(a-30)<8)continue;if(Math.abs(z)<80&&(a<34||Math.abs(a-80)<15))continue;var zz=z===110?106:z;bld(x,zz,6,4+rnd(n)*6,5,n,n%3?"h":"shop");block(x,zz,6,5)}})}
+function human(c,pa,ha){var h=hm(c,pa,ha,0xf0c8a0);h.g.traverse(function(o){if(o.isMesh)o.castShadow=true});return h}
+function marks(h){var r=new R.Mesh(new R.RingGeometry(.5,.7,24),new R.MeshBasicMaterial({color:0xffd23f,side:2}));r.rotation.x=-Math.PI/2;r.position.y=.12;h.g.add(r);var t=spr("YOU",.9,.34,34,"#ffd23f","#111");t.position.y=2.35;h.g.add(t)}
+function setup(){if(!WP)WP=new R.Vector3();buildWorld();if(!PL){PL=human(0xe74c3c,0x2c3e50,0x1a1a1a);marks(PL);sc.add(PL.g);var k=G;G=sc;MC=mkcar(187,166,0x2c6fbb);G=k}}
+function here(){if(A.y&&A.y!==PL){A.y.g.getWorldPosition(WP);return[WP.x,WP.z]}return[PL.g.position.x,PL.g.position.z]}
+function wipe(){clr();MV=[];BK=0;LK=0;PEND=0;CH=0;MK=null;car=null;ACT="";NP=null;while(G.children.length)G.remove(G.children[0]);A={}}
+function scene(k,i){setup();var w=here(),s=SPOT[k]||SPOT.town,np=NPL;wipe();DRV=0;SC={k:k,i:i};G.position.set(s[0],0,s[1]);var o=OUT[k]||OUT.town,y=A.y=human(0xe74c3c,0x2c3e50,0x1a1a1a),n=A.n=human(o[0],o[1],0x6b4a2b),stay=i>=0||i===-3;
+marks(y);G.add(y.g);G.add(n.g);PL.g.visible=false;
+y.g.position.set(stay?w[0]-s[0]:-1.7,0,stay?w[1]-s[1]:0);y.g.rotation.y=stay?PL.g.rotation.y:Math.PI/2;
+n.g.visible=i>=0;n.g.position.set(i>=0&&np?np[0]:9,0,i>=0&&np?np[1]:0);if(!stay)SNAP=1}
+var NPL=null;
+function roam(w){wipe();PL.g.position.set(w[0],0,w[1]);PL.g.visible=!DRV;PL.man=0;an(PL,"idle");A.y=PL}
+function card(t,extra){document.getElementById("main").innerHTML='<div class="day">Day '+st.day+' · '+L[cur.loc][3]+' '+L[cur.loc][2]+'</div>'+(st.day>1?'<p class="sub">Daily living costs: −¥1,000</p>':'')+'<p class="tx">'+t+'</p>'+TB+(extra||"");stats()}
+function mission(){SEA=["spring","summer","autumn","winter"][Math.floor((st.day-1)/3)%4];setup();var w=st.day===1?[183,164]:here();DRV=0;roam(w);
+if(st.day===1){MC.position.set(187,0,166);MC.rotation.y=0;PL.g.rotation.y=Math.PI;CY=0;SNAP=1}if(hit(w[0],w[1]))PL.g.position.set(SPOT[cur.loc][0]-6,0,SPOT[cur.loc][1]+4);
+var s=SPOT[cur.loc],o=OUT[cur.loc]||OUT.town;G.position.set(s[0],0,s[1]);NP=human(o[0],o[1],0x6b4a2b);NP.g.position.set(2,0,0);G.add(NP.g);ACT=BUMP.indexOf(ci)>=0?"bump":"talk";
+var q=spr("!",.9,.9,56,"#ffd23f","#111");q.position.y=3;NP.g.add(q);var be=sp(new R.CylinderGeometry(.9,.9,30,16,1,true),0xffd23f,2,15,0,1);be.material.transparent=true;be.material.opacity=.22;be.material.side=2;
+card("Head to "+L[cur.loc][2]+" (yellow dot on the map). Walk, or use your blue car (Drive button / F key). Something is waiting for you there.")}
+function enter(){if(!NP)return;NPL=[NP.g.position.x,NP.g.position.z];if(DRV){CV=0;drive()}scene(cur.loc,ci);NPL=null;PEND=1;trig()}
+function talk(){if(BK===1)return rob();if(ACT==="talk"&&TS)enter()}
+function drive(){if(!A.y||A.y!==PL||LK)return;var p=PL.g.position;if(DRV){if(Math.abs(CV)>.1)return;CV=0;DRV=0;PL.g.visible=true;var x=p.x+Math.cos(PL.g.rotation.y)*2,z=p.z-Math.sin(PL.g.rotation.y)*2;if(!hit(x,z)){p.x=x;p.z=z}}else if(p.distanceTo(MC.position)<4){DRV=1;CV=0;PL.g.rotation.y=MC.rotation.y+Math.PI/2;p.copy(MC.position);PL.g.visible=false}}
+function tick(){if(!PL||!A.y)return;A.y.g.getWorldPosition(WP);CX=WP.x;CZ=WP.z;var roam=A.y===PL,tb=document.getElementById("tk"),db=document.getElementById("drv"),lab="",d=99;
+if(DRV&&roam){MC.position.copy(PL.g.position);MC.rotation.y=PL.g.rotation.y-Math.PI/2;PL.g.visible=false}
+if(roam&&NP){var dx=PL.g.position.x-G.position.x-NP.g.position.x,dz=PL.g.position.z-G.position.z-NP.g.position.z;d=Math.hypot(dx,dz);NP.t+=.2;NP.an="idle";
+if(ACT==="bump"&&d<12&&!DRV){NP.an="walk";NP.g.position.x+=dx/d*.05;NP.g.position.z+=dz/d*.05}else if(ACT==="talk")NP.an="wave";NP.g.rotation.y=Math.atan2(dx,dz);pose(NP);
+if(ACT==="bump"&&d<1.2&&!DRV)return enter();
+var m=document.getElementById("mm");if(m){var c=m.getContext("2d");c.fillStyle="#ffd23f";c.beginPath();c.arc((G.position.x-BD[0])/(BD[1]-BD[0])*80+5,(G.position.z-BD[2])/(BD[3]-BD[2])*80+5,5,0,6.3);c.fill()}}
+if(roam&&BK===1&&Math.hypot(PL.g.position.x-SPOT.bank[0],PL.g.position.z-SPOT.bank[1]+14)<3)lab="💰 Take the money";else if(ACT==="talk"&&d<3.5)lab="💬 Talk";
+TS=!!lab;if(tb){tb.style.display=lab?"block":"none";if(lab&&tb.textContent!==lab)tb.textContent=lab}
+var dl=!roam||LK?"":DRV?"🚶 Get out":PL.g.position.distanceTo(MC.position)<4?"🚗 Drive":"";if(db){db.style.display=dl?"block":"none";if(dl&&db.textContent!==dl)db.textContent=dl}}
+function bankGo(){if(!T)return apply([30000,30,100,-40,"robbery","You flee with cash while alarms ring."],"Rob the bank");var w=here();roam(w);BK=1;G.position.set(SPOT.bank[0],0,SPOT.bank[1]);var be=sp(new R.CylinderGeometry(.7,.7,30,12,1,true),0xffd23f,0,15,-14,1);be.material.transparent=true;be.material.opacity=.2;
+document.getElementById("main").innerHTML='<div class="day">🏦 Hirosaki Bank</div><p class="tx">Go to the bank and walk to the vault at the back. Is this really what you want?</p>'+TB+'<button class="ch" onclick="bankQuit()">⬅ Give up and walk away</button>';stats()}
+function bankQuit(){scene("town",-3);apply([0,-8,2,5,"","You turn around and walk away. The moment passes."],"Give up")}
+function rob(){scene("bank",-3);apply([30000,30,100,-40,"robbery","You grab the cash. The alarm screams and police are on the way."],"Take the money");act("bankrun")}
+var CV=0,JOB=null,APP=[],GOT=0,SEEN={},DAYF={},LAST=null,TOA=0,USE=null,FINE=0,JB=null;
+var APOS=[[0,18],[110,-20],[-110,18],[250,-90],[-250,92],[30,150],[-30,-150],[390,18],[-390,-90],[110,210]];
+var SIGHT=[[-70,178,"Saishoin Five-Story Pagoda (1667), an Important Cultural Property.<br>最勝院五重塔（1667年）は国の重要文化財です。"],[-70,-44,"Hirosaki Castle’s keep dates from 1810 and is famous for cherry blossoms.<br>弘前城の天守は1810年ごろの建築で、桜の名所です。"],[70,-142,"Neputa floats parade through Hirosaki every August.<br>弘前ねぷたは毎年8月に運行されます。"],[-205,150,"Zenringai is a street of 33 Zen temples.<br>禅林街には33の禅寺が並びます。"],[-180,-34,"The Former City Library (1906) is a Western-style wooden building.<br>旧弘前市立図書館（1906年）は洋風の木造建築です。"],[-320,150,"Hirosaki grows more apples than any other city in Japan.<br>弘前市のりんご生産量は日本一です。"]];
+function el(id){return document.getElementById(id)}
+function toast(h){var t=el("toast");if(t){t.innerHTML=h;t.style.display="block";TOA=360}}
+function carphys(){var h=el("spd");if(!DRV||!PL||A.y!==PL){CV=0;if(h)h.style.display="none";return}
+var c=function(v){return Math.max(-1,Math.min(1,v))},th=c(KB.w-KB.s-JZ),sr=c(KB.d-KB.a+JX),a=Math.abs(CV),max=KB.sh?1.5:1.1,r=PL.g.rotation,p=PL.g.position;
+if(LK)th=0;
+if(th>.15){if(CV<0)CV+=.022;else CV+=th*(CV<.2?.0032:Math.max(0,.01*(1-CV/max)))}
+else if(th<-.15){if(CV>.02)CV-=.022;else CV=Math.max(-.25,CV-.003)}
+else{CV*=.992;if(Math.abs(CV)<.004)CV=0}
+if(CV>max)CV-=.01;
+r.y-=sr*Math.min(1,Math.abs(CV)/.25)*(.038-.018*Math.min(1,Math.abs(CV)/1.1))*(CV<0?-1:1);
+var nx=Math.max(-515,Math.min(515,p.x+Math.sin(r.y)*CV)),nz=Math.max(-400,Math.min(400,p.z+Math.cos(r.y)*CV));
+if(hit(nx,nz))CV*=-.25;else{p.x=nx;p.z=nz}
+if(Math.abs(CV)>.02){var d=r.y+Math.PI-CY;CY+=Math.atan2(Math.sin(d),Math.cos(d))*.06}
+if(h){h.style.display="block";h.textContent=Math.round(Math.abs(CV)*80)+" km/h"+(CV<0?" R":"")}}
+function beacon(x,z,c){var m=new R.Mesh(new R.CylinderGeometry(.9,.9,30,12,1,true),new R.MeshBasicMaterial({color:c,transparent:true,opacity:.3,side:2}));m.position.set(x,15,z);sc.add(m);return m}
+function side(){if(TOA&&--TOA===0)el("toast").style.display="none";var xb=el("xb");if(!PL||!sc)return;
+if(!APP.length)APOS.forEach(function(q){var m=new R.Mesh(new R.SphereGeometry(.7,12,10),new R.MeshBasicMaterial({color:0xffc400}));m.position.set(q[0],1.2,q[1]);sc.add(m);APP.push(m)});
+if(st&&st!==LAST){LAST=st;DAYF={};GOT=0;SEEN={};JOB=null;if(JB)sc.remove(JB);APP.forEach(function(m){m.visible=true})}
+USE=null;var lab="";
+if(st&&A.y===PL&&!LK){var p=PL.g.position,near=function(x,z,d){return Math.hypot(p.x-x,p.z-z)<d};
+APP.forEach(function(m){m.position.y=1.2+Math.sin(clk*3+m.position.x)*.3;if(m.visible&&near(m.position.x,m.position.z,2.8)){m.visible=false;GOT++;st.cash+=200;stats();toast("🍎 Golden apple "+GOT+"/10! +¥200")}});
+SIGHT.forEach(function(q,i){if(!SEEN[i]&&near(q[0],q[1],9)){SEEN[i]=1;toast("📍 "+q[2])}});
+if(JOB&&near(JOB[0],JOB[1],6)){JOB=null;sc.remove(JB);st.cash+=1500;st.stress+=5;stats();toast("📦 Delivered! +¥1,500 (honest work)")}
+var free=function(k){return DAYF[k]!==st.day},s=SPOT.shop,hm_=SPOT.home;
+if(!DRV&&!JOB&&free("job")&&near(s[0],s[1]+3,7)){lab="📦 Delivery job";USE=function(){DAYF.job=st.day;var d=[SPOT.station,SPOT.police,SPOT.home,SPOT.town][st.day%4];JOB=[d[0]+5,d[1]+4];JB=beacon(JOB[0],JOB[1],0x2ecc71);toast("Take the parcel to the green light. Drive safely!<br>緑の光まで荷物を届けよう。安全運転で！")}}
+else if(!DRV&&free("vend")&&(near(-6,13.8,3)||near(18,24,3))){lab="🥤 Drink ¥150";USE=function(){DAYF.vend=st.day;st.cash-=150;st.stress=Math.max(0,st.stress-12);stats();toast("A break by the vending machine. Stress −12")}}
+else if(!DRV&&free("rest")&&near(hm_[0],hm_[1],7)){lab="🛋️ Rest at home";USE=function(){DAYF.rest=st.day;st.stress=Math.max(0,st.stress-15);stats();toast("You rest at home. Stress −15")}}
+if(FINE>0)FINE--;else if(DRV&&Math.abs(CV)>.9&&near(SPOT.police[0],SPOT.police[1],80)){FINE=900;st.cash-=3000;st.risk=Math.min(99,st.risk+8);stats();toast("🚨 Speeding near the police box! Fine ¥3,000, risk +8 (Road Traffic Act Art. 22).<br>スピード違反です。")}}
+if(xb){xb.style.display=lab?"block":"none";if(lab&&xb.textContent!==lab)xb.textContent=lab}
+var mm=el("mm");if(mm){var g=mm.getContext("2d"),dot=function(x,z,c,r){g.fillStyle=c;g.beginPath();g.arc((x-BD[0])/(BD[1]-BD[0])*80+5,(z-BD[2])/(BD[3]-BD[2])*80+5,r,0,6.3);g.fill()};APP.forEach(function(m){if(m.visible)dot(m.position.x,m.position.z,"#ffa500",1.5)});if(JOB)dot(JOB[0],JOB[1],"#2ecc71",4)}}
+function useIt(){if(USE)USE()}
+try{init3d()}catch(e){T=null;document.getElementById("c3").style.display="none"}
+function title(){if(T)scene("town",-1);document.getElementById("main").innerHTML='<div class="end"><h2 style="font-size:26px;margin:6px 0">🚓 Grand Theft Auto<br>in Hirosaki City</h2><p class="sub">A civics life simulation about law, courts and choices</p></div><div class="law"><b>How to play</b><br>• Survive 12 days in Hirosaki. Living costs ¥1,000 a day.<br>• Walk up to the ❗ and tap Talk, or watch out for trouble.<br>• Pick an action or type your own.<br>• Crime risk 100 = arrest.<br>• Peaceful ending: ¥6,000+, low risk and low stress. 30 situations, randomly chosen.</div><p class="sub">🏁 Endings unlocked: '+SE.length+' / 9</p><button class="go" style="width:100%;margin-top:14px;font-size:18px;padding:14px" onclick="start()">▶ START GAME</button>'}
+title();
+
+</script>
+</body>
+</html>

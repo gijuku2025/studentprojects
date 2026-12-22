@@ -1,0 +1,638 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>body{margin:0}[hidden]{display:none!important}*{box-sizing:border-box}</style>
+<title>Human Rights Champion</title>
+<meta name="claude:search" content="A browser first-person hero shooter for learning the Japanese Constitution. Choose a hero, fight robots and shadows, capture four bases by answering English quizzes, and press T for Japanese. Civics game.">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+/* layout: full-screen 3D view, HUD in corners, one centred panel for menus and quizzes */
+:root{--bg:#0b1230;--panel:#141e46;--fg:#eef3ff;--muted:#a9b6e0;--cyan:#4fe3ff;--gold:#ffd166;--bad:#ff6b81;--good:#6ee7a0;color-scheme:dark}
+html,body{height:100%}
+body{background:var(--bg);color:var(--fg);font-family:Inter,"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;overflow:hidden}
+#game{position:relative;height:100%;overflow:hidden;user-select:none}
+canvas#view{display:block;width:100%;height:100%;touch-action:none}
+.hud{position:absolute;background:rgba(11,18,48,.75);border-radius:8px;padding:8px 12px;font-size:13px;pointer-events:none}
+#stats{left:12px;bottom:12px;width:210px}
+.bar{height:8px;background:#26315f;border-radius:4px;margin:2px 0 6px;overflow:hidden}.bar i{display:block;height:100%}
+#goals{left:12px;top:12px;line-height:1.7}
+#map{position:absolute;right:12px;top:12px;width:140px;height:140px;border-radius:8px;background:rgba(11,18,48,.8)}
+#cross{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px;border:2px solid var(--cyan);border-radius:50%;pointer-events:none}
+#msg{left:50%;top:18%;transform:translateX(-50%);text-align:center;width:min(440px,80%);font-size:15px}
+#prompt{left:50%;bottom:120px;transform:translateX(-50%);text-align:center;color:var(--gold);font-weight:700;white-space:nowrap}
+#hurt{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 90px var(--bad);opacity:0}
+#screen{position:absolute;inset:0;display:flex;overflow:auto;background:rgba(6,10,30,.72);padding:16px}
+.card{margin:auto;width:min(640px,100%);background:var(--panel);border:1px solid #35447f;border-radius:14px;padding:22px}
+h1{font-size:30px;margin:0 0 6px;color:var(--gold);letter-spacing:.03em;text-wrap:balance}
+h2{margin:0 0 8px;font-size:20px;color:var(--cyan)}
+p{margin:6px 0;line-height:1.55}
+.ja{display:block;color:var(--muted);font-size:.85em;font-weight:400}
+button{font:inherit;color:var(--fg);background:#22306b;border:1px solid #4a5ca8;border-radius:8px;padding:10px 14px;cursor:pointer;text-align:left}
+button:hover,button:focus-visible{border-color:var(--cyan);outline:2px solid var(--cyan)}
+.list{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.keys{font-size:13px;color:var(--muted)}
+#game{-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+#pad,#btns,#top{position:absolute;touch-action:none}
+#pad{left:14px;bottom:14px;width:128px;height:128px;border-radius:50%;background:rgba(20,30,70,.65);border:2px solid #4a5ca8}
+#knob{position:absolute;left:36px;top:36px;width:52px;height:52px;border-radius:50%;background:var(--cyan);opacity:.85;pointer-events:none}
+#btns{right:12px;bottom:14px;display:grid;grid-template-columns:repeat(3,58px);gap:8px}
+#btns button,#top button{touch-action:none;text-align:center;padding:0;background:rgba(34,48,107,.85);font-size:12px;line-height:1.2}
+#btns button{height:58px;border-radius:50%}
+#btns button.on{background:var(--cyan);color:var(--bg)}
+#btns [data-k=fire]{background:rgba(176,33,63,.9)}
+#top{right:12px;top:112px;display:flex;gap:6px}
+#top button{width:52px;height:38px}
+#map{width:96px;height:96px}
+#goals{font-size:12px;line-height:1.5}
+#stats{left:50%;top:12px;bottom:auto;transform:translateX(-50%);width:130px;font-size:11px}
+#prompt{bottom:208px}
+#boss{left:50%;top:118px;transform:translateX(-50%);width:min(320px,70%);text-align:center;font-weight:700}
+#msg{top:172px}
+#screen.side{background:transparent;justify-content:flex-end}
+#screen.side .card{margin:0;width:min(350px,52%);height:max-content;min-height:0;padding:14px}
+@media (orientation:portrait){#screen.side{flex-direction:column}#screen.side .card{width:100%;margin-top:auto;max-height:58%;overflow:auto;flex:none}}
+.swatches{display:flex;flex-wrap:wrap;gap:8px}
+.swatches button{padding:6px 10px}.swatches .sw{width:34px;height:34px;padding:0;border-radius:50%;text-align:center;color:#000}
+</style>
+</head>
+<body>
+<div id="game">
+<canvas id="view"></canvas>
+<div id="hurt"></div><div id="cross"></div>
+<div class="hud" id="goals"></div>
+<canvas id="map" width="140" height="140"></canvas>
+<div class="hud" id="stats"></div>
+<div class="hud" id="msg" hidden></div>
+<div class="hud" id="prompt" hidden></div>
+<div id="pad" aria-label="Move"><div id="knob"></div></div>
+<div id="btns">
+<button data-k="run">🏃<br>Run</button><button data-k="Space">⤒<br>Jump</button><button data-k="KeyQ">Q<br>Skill</button>
+<button data-k="KeyV">V<br>View</button><button data-k="KeyE">E<br>Use</button><button data-k="fire">⚡<br>Attack</button>
+</div>
+<div id="top"><button data-k="KeyT">T 訳</button><button data-k="KeyP">II</button></div>
+<div class="hud" id="boss" hidden></div>
+<div id="screen"></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+let ja=false,byT=false;
+// t(English, Japanese): Japanese appears only while translation is on
+const t=(e,j)=>e+(ja?`<span class="ja">${j}</span>`:'');
+
+const HEROES=[
+ {name:['Speed','スピードタイプ'],desc:['Moves fast. Q: high-speed dash.','移動が速い。Q：高速ダッシュ'],speed:11,defense:1,color:'#4fe3ff'},
+ {name:['Shield','シールドタイプ'],desc:['Strong defense. Q: barrier that blocks all damage for 5 seconds.','防御力が高い。Q：5秒間すべての攻撃を防ぐバリア'],speed:7.5,defense:.55,color:'#ffd166'},
+ {name:['Support','サポートタイプ'],desc:['Slowly heals. Q: restore 50 health.','少しずつ回復する。Q：体力を50回復'],speed:8.5,defense:.85,color:'#6ee7a0'}];
+
+const BASES=[
+ {name:['School','学校'],x:-38,z:-38,color:0x4fe3ff,
+  q:['Which right does Article 14 of the Japanese Constitution guarantee?','日本国憲法第14条は何を保障している？'],
+  a:[['Equality under the law','法の下の平等'],['Freedom of expression','表現の自由'],['The right to education','教育を受ける権利']],
+  why:['Article 14 says all people are equal under the law. No one may be discriminated against because of race, creed, sex, social status or family origin.','第14条は、すべて国民は法の下に平等であると定めています。人種、信条、性別、社会的身分、門地による差別は禁止されています。']},
+ {name:['Media Center','メディアセンター'],x:38,z:-38,color:0xff8ad8,
+  q:['Which freedom does Article 21 protect?','第21条で保障されている自由は？'],
+  a:[['Freedom of expression','表現の自由'],['Freedom of religion','信教の自由'],['Freedom to choose a job','職業選択の自由']],
+  why:['Article 21 protects freedom of assembly, association, speech, press and all other forms of expression. It also bans censorship.','第21条は、集会、結社、言論、出版その他一切の表現の自由を保障し、検閲を禁止しています。']},
+ {name:['Hospital','病院'],x:-38,z:38,color:0x6ee7a0,
+  q:['What does Article 25 protect?','第25条は何を保障している？'],
+  a:[['The right to live a healthy and cultured life','健康で文化的な生活を営む権利'],['The right to own property','財産権'],['The right to vote','選挙権']],
+  why:['Article 25 says all people have the right to maintain the minimum standards of wholesome and cultured living. This is called the right to life.','第25条は、すべて国民は健康で文化的な最低限度の生活を営む権利を持つと定めています。これを生存権といいます。']},
+ {name:['City Hall','市役所'],x:38,z:38,color:0xffd166,
+  q:['What are the three basic principles of the Japanese Constitution?','日本国憲法の三大原則は？'],
+  a:[['Sovereignty of the people, respect for fundamental human rights, and pacifism','国民主権・基本的人権の尊重・平和主義'],['Democracy, freedom, and capitalism','民主主義・自由・資本主義'],['Equality, education, and peace','平等・教育・平和']],
+  why:['The people hold the power, basic human rights are respected, and Japan seeks peace.','国の政治のあり方を決める力は国民にあり、基本的人権が尊重され、日本は平和を追求します。']}];
+
+const ITEMS={heal:{c:0x6ee7a0,n:['Health','回復アイテム']},energy:{c:0x4fe3ff,n:['Energy','エネルギー']},shield:{c:0xffd166,n:['Shield','シールド']},boost:{c:0xff8ad8,n:['Speed Boost','スピードブースト']}};
+
+// ---------- scene ----------
+const renderer=new THREE.WebGLRenderer({canvas:$('view'),antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x141c48);scene.fog=new THREE.Fog(0x141c48,30,110);
+const camera=new THREE.PerspectiveCamera(75,1,.1,300);camera.rotation.order='YXZ';
+scene.add(new THREE.HemisphereLight(0xcfe0ff,0x30285a,1.05));
+const sun=new THREE.DirectionalLight(0xffffff,.5);sun.position.set(20,40,10);scene.add(sun);
+const mat=(c,glow)=>new THREE.MeshLambertMaterial({color:c,emissive:glow?c:0,emissiveIntensity:glow||0});
+function mesh(geo,m,x,y,z,parent){const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);(parent||scene).add(o);return o}
+const box=(w,h,d)=>new THREE.BoxGeometry(w,h,d);
+const floor=mesh(new THREE.PlaneGeometry(130,130),mat(0x222a55),0,0,0);floor.rotation.x=-Math.PI/2;
+scene.add(new THREE.GridHelper(130,26,0x4fe3ff,0x3a4a8a));
+const walls=[],solids=[];
+function building(x,z,w,d,h,c){const o=mesh(box(w,h,d),mat(c),x,h/2,z);walls.push({x,z,w:w/2,d:d/2});solids.push(o);
+ for(let y=2;y<h-1;y+=3)mesh(box(w+.1,.25,d+.1),mat(0x4fe3ff,.8),x,y,z)}
+[[-18,-18,7,7,12],[18,-20,6,9,16],[-20,18,9,6,10],[19,18,7,7,14],[0,-34,10,5,8],[0,36,8,6,11],[-37,0,5,10,13],[37,2,6,8,9],[-10,4,3,3,4],[11,-5,3,3,5]]
+ .forEach(([x,z,w,d,h],i)=>building(x,z,w,d,h,[0x2f3b78,0x46327a,0x24507a][i%3]));
+BASES.forEach(b=>{
+ const s=Math.sign(b.z);
+ building(b.x,b.z+s*9,12,5,7,0x3b4a92);
+ b.ring=mesh(new THREE.TorusGeometry(6,.25,8,48),mat(b.color,1),b.x,.2,b.z);b.ring.rotation.x=Math.PI/2;
+ b.beam=mesh(new THREE.CylinderGeometry(.35,.35,40,10),new THREE.MeshBasicMaterial({color:b.color,transparent:true,opacity:.45}),b.x,20,b.z);
+});
+
+// ---------- state ----------
+let G=null,mode='title',keys={},yaw=0,pitch=0,firing=false,enemies=[],shots=[],items=[],sparks=[],msgT=0,lastMsg=null;
+const player={x:0,y:0,z:0};
+let vy=0,third=true,walk=0,face=0,avatar=null,legs=[],arms=[];
+// player's chosen look; color -1 means the hero's own color
+const PARTS=[
+ {k:'color',name:['Outfit color','服の色'],colors:[-1,0xe5484d,0xff8a3d,0x2fbf71,0x3b6fe0,0x8e5bd9,0xff7ab8,0xf5f5f5,0x20242e]},
+ {k:'pants',name:['Pants color','ズボンの色'],colors:[0x222844,0x20242e,0x6b4f2a,0x2f6f9f,0xd9d9d9,0xa03050]},
+ {k:'skin',name:['Skin','肌の色'],colors:[0xf1c7a5,0xffdfc4,0xd29a6c,0x9c6644,0x5f3b28]},
+ {k:'hair',name:['Hair color','髪の色'],colors:[0x3a2418,0x111111,0xc9902f,0xb5432a,0xdddddd,0x3b6fe0,0xff7ab8]},
+ {k:'style',name:['Hairstyle','髪型'],opts:[['Short','ショート'],['Long','ロング'],['Ponytail','ポニーテール'],['Spiky','ツンツン'],['None','なし']]},
+ {k:'acc',name:['Accessory','アクセサリー'],opts:[['None','なし'],['Cap','ぼうし'],['Glasses','めがね'],['Cape','マント'],['Crown','かんむり']]}];
+const DEFAULT_LOOK={color:-1,pants:0x222844,skin:0xf1c7a5,hair:0x3a2418,style:0,acc:0};
+let look3={...DEFAULT_LOOK};try{Object.assign(look3,JSON.parse(localStorage.getItem('hrc-look'))||{})}catch(e){}
+function saveLook(){try{localStorage.setItem('hrc-look',JSON.stringify(look3))}catch(e){}}
+// the human hero: jointed limbs so they swing while moving
+function buildAvatar(i){
+ if(avatar)scene.remove(avatar);
+ avatar=new THREE.Group();legs=[];arms=[];
+ const c=look3.color<0?new THREE.Color(HEROES[i].color).getHex():look3.color;
+ const suit=mat(c,.15),skin=mat(look3.skin),dark=mat(0x222844),pants=mat(look3.pants),hair=mat(look3.hair);
+ const add=(g,m,x,y,z)=>mesh(g,m,x,y,z,avatar);
+ add(box(.72,.8,.4),suit,0,1.25,0);
+ add(new THREE.SphereGeometry(.27,16,16),skin,0,1.94,0);
+ const st=look3.style;
+ if(st!==4)add(new THREE.SphereGeometry(.29,16,8,0,Math.PI*2,0,Math.PI*.42),hair,0,1.98,-.03);
+ if(st!==4)add(box(.46,.3,.12),hair,0,1.98,-.23);
+ if(st===1){add(box(.52,.6,.14),hair,0,1.68,-.27);[-.27,.27].forEach(x=>add(box(.1,.42,.24),hair,x,1.8,-.08))}
+ if(st===2){add(new THREE.SphereGeometry(.13,10,10),hair,0,2.03,-.36);add(box(.16,.5,.14),hair,0,1.72,-.4)}
+ if(st===3)[[0,2.33,0],[-.17,2.27,0],[.17,2.27,0],[0,2.27,-.18],[0,2.27,.14]].forEach(([x,y,z])=>add(new THREE.ConeGeometry(.1,.28,5),hair,x,y,z));
+ if(look3.acc===1){add(new THREE.CylinderGeometry(.28,.3,.17,16),suit,0,2.18,0);add(box(.38,.05,.28),suit,0,2.12,.34)}
+ if(look3.acc===2){[-.11,.11].forEach(x=>add(new THREE.TorusGeometry(.075,.015,6,16),dark,x,1.95,.29));add(box(.07,.02,.02),dark,0,1.95,.29)}
+ if(look3.acc===3)add(box(.8,1.15,.06),mat(0xd1243c,.2),0,1.02,-.52);
+ if(look3.acc===4){const gold=mat(0xffd166,.6);add(new THREE.CylinderGeometry(.21,.21,.11,16),gold,0,2.27,0);[[-.15,0],[.15,0],[0,.15],[0,-.15]].forEach(([x,z])=>add(new THREE.ConeGeometry(.055,.17,6),gold,x,2.4,z))}
+ [-.06,.06].forEach(x=>mesh(box(.05,.05,.03),dark,x*1.6,1.95,.26,avatar));
+ [-1,1].forEach(n=>{
+  const leg=new THREE.Group();leg.position.set(n*.2,.86,0);avatar.add(leg);legs.push(leg);
+  mesh(box(.28,.74,.3),pants,0,-.37,0,leg);mesh(box(.3,.14,.44),suit,0,-.79,.06,leg);
+  const arm=new THREE.Group();arm.position.set(n*.49,1.6,0);avatar.add(arm);arms.push(arm);
+  mesh(box(.2,.62,.24),suit,0,-.28,0,arm);mesh(box(.17,.17,.19),skin,0,-.68,0,arm);
+ });
+ if(i===0)mesh(box(.74,.12,.42),mat(0xffffff,.6),0,1.3,0,avatar);
+ if(i===1)mesh(box(.1,.8,.6),mat(0xffd166,.4),-.68,1.15,.15,avatar);
+ if(i===2){mesh(box(.5,.55,.22),mat(0xffffff,.2),0,1.3,-.32,avatar);mesh(box(.32,.1,.04),mat(0xff4d6d,.8),0,1.3,-.45,avatar);mesh(box(.1,.32,.04),mat(0xff4d6d,.8),0,1.3,-.45,avatar)}
+ scene.add(avatar);
+}
+const inWall=(x,z)=>walls.some(w=>Math.abs(x-w.x)<w.w+.3&&Math.abs(z-w.z)<w.d+.3);
+function placeCamera(){
+ camera.rotation.set(pitch,yaw,0);
+ avatar.visible=third;
+ if(!third){camera.position.set(player.x,player.y+1.8,player.z);return}
+ const fx=-Math.sin(yaw)*Math.cos(pitch),fy=Math.sin(pitch),fz=-Math.cos(yaw)*Math.cos(pitch);
+ let px=player.x+Math.cos(yaw)*.9,pz=player.z-Math.sin(yaw)*.9;
+ if(inWall(px,pz)){px=player.x;pz=player.z}
+ const py=player.y+2.35;
+ let d=0;while(d<5.5&&!inWall(px-fx*(d+.25),pz-fz*(d+.25))&&py-fy*(d+.25)>.4)d+=.25;
+ camera.position.set(px-fx*d,py-fy*d,pz-fz*d);
+}
+
+function collide(o,r){
+ o.x=Math.max(-62,Math.min(62,o.x));o.z=Math.max(-62,Math.min(62,o.z));
+ for(const w of walls){const dx=o.x-w.x,dz=o.z-w.z,px=w.w+r-Math.abs(dx),pz=w.d+r-Math.abs(dz);
+  if(px>0&&pz>0){if(px<pz)o.x+=px*(Math.sign(dx)||1);else o.z+=pz*(Math.sign(dz)||1)}}
+}
+function say(e,j,sec=3){lastMsg=[e,j];msgT=sec;$('msg').hidden=false;$('msg').innerHTML=t(e,j)}
+
+function addEnemy(type,x,z,base,info){
+ const g=new THREE.Group();let hp=60,speed=3.2,r=1;
+ if(type==='robot'){mesh(box(1.1,1.2,.8),mat(0x8d9ac4),0,1,0,g);mesh(box(.7,.5,.6),mat(0x8d9ac4),0,1.9,0,g);mesh(box(.5,.12,.1),mat(0xff4d6d,1),0,1.95,.32,g)}
+ else if(type==='shadow'){mesh(new THREE.IcosahedronGeometry(.85,0),mat(0x7b2fbf,.35),0,1.2,0,g);[-.25,.25].forEach(a=>mesh(new THREE.SphereGeometry(.12,8,8),mat(0xffffff,1),a,1.4,.75,g));speed=4.6;hp=45}
+ else{
+  const k=base?1:1.5,body=mat(info.color,.3),dark=mat(0x1a1633),gold=mat(0xffd166,.9);
+  const part=(geo,m,px,py,pz)=>{const o=mesh(geo,m,px*k,py*k,pz*k,g);o.scale.set(k,k,k);return o};
+  part(box(1.6,1.6,.9),body,0,2,0);part(box(.8,.8,.7),dark,0,3.25,0);part(box(.6,.14,.1),gold,0,3.35,.38);
+  [-1,1].forEach(n=>{part(box(.5,1.2,.6),dark,n*.45,.6,0);part(box(.45,1.5,.5),body,n*1.15,1.95,0);part(new THREE.ConeGeometry(.35,.9,6),gold,n*1.05,3.15,0)});
+  if(!base)part(new THREE.TorusGeometry(1.9,.14,8,32),gold,0,2.4,-.7);
+  hp=info.hp;speed=base?2.8:2.6;r=2*k}
+ g.position.set(x,0,z);scene.add(g);
+ g.children.forEach(c=>c.userData.enemy=null);
+ const e={type,g,hp,max:hp,speed,r,base,info,cd:1+Math.random()*2,alert:type==='boss'};
+ g.children.forEach(c=>c.userData.enemy=e);enemies.push(e);return e;
+}
+function addItem(kind,x,z){const m=mesh(new THREE.OctahedronGeometry(.5,0),mat(ITEMS[kind].c,.7),x,1,z);items.push({kind,m,off:0})}
+function burst(p,c){for(let i=0;i<18;i++){const m=mesh(box(.15,.15,.15),new THREE.MeshBasicMaterial({color:c}),p.x,p.y,p.z);
+ sparks.push({m,v:new THREE.Vector3(Math.random()*8-4,Math.random()*7,Math.random()*8-4),life:.6})}}
+
+function start(h){
+ [...enemies.map(e=>e.g),...shots.map(s=>s.m),...items.map(i=>i.m),...sparks.map(s=>s.m)].forEach(o=>scene.remove(o));
+ enemies=[];shots=[];items=[];sparks=[];keys={};firing=false;
+ G={hero:h,hp:100,energy:100,shield:0,boost:0,barrier:0,dash:0,score:0,cool:0,spawn:8,boss:false,hurt:0,stage:null};
+ pick=h;setSky(0x141c48);
+ player.x=0;player.y=0;player.z=10;vy=0;walk=0;face=Math.PI;yaw=0;pitch=-.1;
+ buildAvatar(h);avatar.position.set(0,0,10);avatar.rotation.y=face;
+ BASES.forEach(b=>{b.done=false;b.bossSeen=false;b.tries=0;b.beam.visible=true;b.ring.visible=true;
+  [['robot',-6,0],['shadow',6,0],['robot',0,Math.sign(b.z)*-6]].forEach(([k,dx,dz])=>addEnemy(k,b.x+dx,b.z+dz,b))});
+ const kinds=Object.keys(ITEMS);
+ [[0,0],[8,12],[-12,-6],[14,-28],[-28,14],[28,-10],[-8,28],[26,30],[-30,-18],[0,-22],[44,14],[-44,-12]].forEach(([x,z],i)=>addItem(kinds[i%4],x,z));
+ story(PROLOGUE,()=>say('Capture all four bases! Follow the light beams.','4つの拠点を確保しよう！光の柱を目指そう。',5));
+}
+
+
+// ---------- story ----------
+const LIBRA=['Libra (guide robot)','リブラ（案内ロボ）'],HERO=['You','あなた'];
+const PROLOGUE=[
+ [LIBRA,'Year 2090. This city once protected everyone’s freedom and equality.','2090年。この都市は、かつてすべての人の自由と平等を守っていました。'],
+ [LIBRA,'But last night, Overlord Zero and the Null Order took control. They locked the school, cut the news, closed the hospital and seized City Hall.','しかし昨夜、ゼロ総統率いる「ヌル教団」が街を支配しました。学校を封鎖し、報道を断ち、病院を閉め、市役所を奪ったのです。'],
+ [HERO,'So people have lost their rights...','つまり、人々は権利を奪われたのか…'],
+ [LIBRA,'Each base is held by one of Zero’s generals. Beat the guards, defeat the general, then restore the law with your knowledge.','各拠点はゼロの幹部が占拠しています。見張りを倒し、幹部を倒し、知識の力で法を取り戻してください。']];
+const BOSSES=[
+ {name:['The Divider','差別の番人'],hp:260,color:0x2f7dff,
+  intro:['Some students deserve a classroom. Others do not. I decide who is who!','教室に入れる生徒と、入れない生徒がいる。それを決めるのは私だ！'],
+  reply:['No one should be shut out without a fair reason. Everyone is equal under the law!','不当な理由で締め出すなんて許さない。法の下ではみんな平等だ！'],
+  thanks:['A student: “We can all study together again. Thank you!”','生徒「またみんなで一緒に勉強できる。ありがとう！」']},
+ {name:['The Silencer','沈黙の番人'],hp:300,color:0xd13fa0,
+  intro:['No more news. No more opinions. Silence is peace!','ニュースも意見も、もう要らない。沈黙こそ平和だ！'],
+  reply:['People need to speak and to know the truth.','人には、話す自由と真実を知ることが必要だ。'],
+  thanks:['A reporter: “We are back on air. The city can hear the truth.”','記者「放送を再開できた。街に真実を届けられます。」']},
+ {name:['The Neglector','放置の番人'],hp:340,color:0x2faa66,
+  intro:['The sick and the poor are not my problem. Let them fend for themselves!','病人や貧しい人など知らない。勝手に生きればいい！'],
+  reply:['Everyone has the right to live a healthy and cultured life.','誰にでも、健康で文化的な生活を営む権利がある。'],
+  thanks:['A nurse: “Patients can get care again. You saved lives.”','看護師「患者さんがまた治療を受けられます。命が救われました。」']},
+ {name:['The Dictator','独裁の番人'],hp:380,color:0xd99a20,
+  intro:['Why should the people decide anything? One ruler is enough!','なぜ国民が物事を決める？支配者は一人でいい！'],
+  reply:['The people are sovereign. This city belongs to everyone.','主権は国民にある。この街はみんなのものだ。'],
+  thanks:['The mayor: “The people’s council is open again.”','市長「市民の議会を再開できます。」']}];
+const FINAL={name:['Overlord Zero','ゼロ総統'],hp:900,color:0xb0213f};
+const FINAL_INTRO=[
+ [['Overlord Zero','ゼロ総統'],'Rights are a gift from the strong. What I give, I can take away!','権利とは強者が与えるものだ。与えたものは、いつでも奪える！'],
+ [HERO,'No. Human rights belong to every person from birth.','違う。人権は、誰もが生まれながらに持っているものだ。'],
+ [LIBRA,'FINAL MISSION! He is in the center of the city. When he weakens, he will call for help, so be careful!','最終ミッション！敵は街の中心です。弱ると仲間を呼ぶので気をつけて！']];
+const ENDING=[
+ [['Overlord Zero','ゼロ総統'],'Impossible... how can ordinary people be this strong?','ばかな…なぜ普通の人々がこれほど強いのだ…'],
+ [HERO,'Because they know their rights, and they protect each other’s.','自分の権利を知り、互いの権利を守り合っているからだ。'],
+ [LIBRA,'The Constitution says these rights must be kept by the constant effort of the people. That means all of us, every day.','憲法は、この権利は国民の不断の努力で守るものだと述べています。私たち一人ひとりが、毎日です。']];
+let lines=[],line=0,after=null;
+function story(list,done){lines=list;line=0;after=done;setMode('story')}
+function next(skip){
+ if(mode!=='story')return;
+ if(!skip&&line<lines.length-1){line++;render();return}
+ const d=after;resume();d();
+}
+function meetBoss(b){
+ const i=BASES.indexOf(b),d=BOSSES[i];b.bossSeen=true;shots.forEach(x=>scene.remove(x.m));shots=[];
+ addEnemy('boss',b.x,b.z+Math.sign(b.z)*3,b,d).alert=true;
+ story([[d.name,...d.intro],[HERO,...d.reply]],()=>say(`BOSS: ${d.name[0]}`,`ボス：${d.name[1]}`,3));
+}
+
+
+// ---------- extra stages ----------
+const STAGES=[{"name": ["Freedom Park", "自由の公園"], "sky": 1061946, "qs": [{"q": ["Which freedom does Article 19 protect?", "第19条が保障する自由は？"], "a": [["Freedom of thought and conscience", "思想・良心の自由"], ["Freedom to choose a job", "職業選択の自由"], ["Freedom of assembly", "集会の自由"]], "why": ["Article 19: what you think and believe inside your mind must not be violated.", "第19条：心の中で考えることや信じることは侵してはなりません。"]}, {"q": ["Which article protects freedom of religion?", "信教の自由を保障するのは第何条？"], "a": [["Article 20", "第20条"], ["Article 25", "第25条"], ["Article 9", "第9条"]], "why": ["Article 20 protects freedom of religion and separates religion from the state.", "第20条は信教の自由を保障し、政治と宗教を分けています。"]}, {"q": ["Which is protected by Article 22?", "第22条で保障されているのは？"], "a": [["Freedom to choose where to live and what job to do", "居住・移転と職業選択の自由"], ["The right to free compulsory education", "義務教育を無償で受ける権利"], ["The right to go on strike", "ストライキをする権利"]], "why": ["Article 22 protects choosing your home and your job, as long as it does not harm public welfare.", "第22条は、公共の福祉に反しない限り、住む場所や職業を選ぶ自由を保障しています。"]}]}, {"name": ["Learning and Work Town", "学びと仕事の町"], "sky": 3811856, "qs": [{"q": ["What does Article 26 guarantee?", "第26条が保障するのは？"], "a": [["The right to receive an education", "教育を受ける権利"], ["The right to vote", "選挙権"], ["The right to own property", "財産権"]], "why": ["Article 26 guarantees education. Compulsory education is free.", "第26条は教育を受ける権利を保障し、義務教育は無償と定めています。"]}, {"q": ["What does Article 27 say about work?", "第27条は勤労について何と定めている？"], "a": [["It is both a right and a duty", "権利であり義務である"], ["It is only a duty", "義務だけである"], ["It is only for adults over 20", "20歳以上だけのものである"]], "why": ["Article 27: all people have the right and the obligation to work.", "第27条：すべて国民は勤労の権利を有し、義務を負います。"]}, {"q": ["Which rights does Article 28 give workers?", "第28条が労働者に保障する権利は？"], "a": [["To organize, bargain and act together", "団結権・団体交渉権・団体行動権"], ["To vote, petition and sue", "選挙権・請願権・裁判を受ける権利"], ["To speak, publish and gather", "言論・出版・集会の自由"]], "why": ["These are called the three labor rights.", "これは労働三権と呼ばれます。"]}]}, {"name": ["Voting Plaza", "投票の広場"], "sky": 2889284, "qs": [{"q": ["Which right is in Article 15?", "第15条の権利は？"], "a": [["The right to choose public officials", "公務員を選ぶ権利"], ["The right to receive welfare", "社会保障を受ける権利"], ["The right to choose a religion", "宗教を選ぶ権利"]], "why": ["Article 15 is the basis of elections, including universal suffrage and the secret ballot.", "第15条は普通選挙や秘密投票など、選挙の基本を定めています。"]}, {"q": ["What is the right in Article 16?", "第16条の権利は？"], "a": [["The right of petition", "請願権"], ["The right to strike", "争議権"], ["The right to privacy", "プライバシーの権利"]], "why": ["People may peacefully ask the government to change laws or fix problems.", "国や地方に、法律の改正や問題の解決を平穏に願い出ることができます。"]}, {"q": ["What does Article 32 guarantee?", "第32条が保障するのは？"], "a": [["The right to a trial in court", "裁判を受ける権利"], ["The right to a free university", "大学を無償にする権利"], ["The right to refuse taxes", "納税を断る権利"]], "why": ["No one may be denied the right of access to the courts.", "誰も、裁判所で裁判を受ける権利を奪われません。"]}]}, {"name": ["Government District", "政治の中心街"], "sky": 1318991, "qs": [{"q": ["Which body is the only law-making organ?", "国の唯一の立法機関は？"], "a": [["The Diet", "国会"], ["The Cabinet", "内閣"], ["The Supreme Court", "最高裁判所"]], "why": ["Article 41: the Diet is the highest organ of state power and the only law-making organ.", "第41条：国会は国権の最高機関で、唯一の立法機関です。"]}, {"q": ["Who holds executive power?", "行政権を持つのは？"], "a": [["The Cabinet", "内閣"], ["The Diet", "国会"], ["The courts", "裁判所"]], "why": ["Article 65: executive power belongs to the Cabinet.", "第65条：行政権は内閣に属します。"]}, {"q": ["Which court has the final say on whether a law is constitutional?", "法律が憲法に違反するかを最終的に判断するのは？"], "a": [["The Supreme Court", "最高裁判所"], ["A summary court", "簡易裁判所"], ["A family court", "家庭裁判所"]], "why": ["Article 81. The Supreme Court is called the guardian of the Constitution.", "第81条。最高裁判所は「憲法の番人」と呼ばれます。"]}]}, {"name": ["Peace Tower", "平和の塔"], "sky": 996136, "qs": [{"q": ["What does Article 9 renounce?", "第9条が放棄するのは？"], "a": [["War as a means of settling international disputes", "国際紛争を解決する手段としての戦争"], ["The right to vote", "選挙権"], ["Trade with other countries", "外国との貿易"]], "why": ["Article 9 is the core of pacifism.", "第9条は平和主義の中心となる条文です。"]}, {"q": ["What is needed to amend the Constitution?", "憲法改正に必要なのは？"], "a": [["Two-thirds of all members of both Houses, then a majority in a referendum", "両議院の総議員の3分の2以上の賛成で発議し、国民投票で過半数"], ["A decision by the Cabinet only", "内閣の決定だけ"], ["A majority in one House only", "一方の議院の過半数だけ"]], "why": ["Article 96: the Diet proposes, and the people decide.", "第96条：国会が発議し、国民が決めます。"]}, {"q": ["According to Article 1, what is the Emperor?", "第1条で天皇はどのような存在？"], "a": [["The symbol of the State and of the unity of the people", "日本国と日本国民統合の象徴"], ["The head of the Cabinet", "内閣の長"], ["The highest judge", "最高の裁判官"]], "why": ["The Emperor’s position comes from the will of the people, who hold sovereign power.", "天皇の地位は、主権を持つ国民の総意に基づきます。"]}]}];
+const ENDLESS=STAGES.length;
+// Fisher-Yates: every order is equally likely
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+let lastQ=null;
+const stageName=i=>i===ENDLESS?['Endless Challenge','エンドレスチャレンジ']:STAGES[i].name;
+const EXTRA=[{"q": ["What does Article 11 call fundamental human rights?", "第11条は基本的人権をどんな権利としている？"], "a": [["Eternal and inviolable rights", "侵すことのできない永久の権利"], ["Rights given only to adults", "大人だけに与えられる権利"], ["Temporary rights set by the Cabinet", "内閣が定める一時的な権利"]], "why": ["Article 11 guarantees these rights to people now and in the future.", "第11条は、現在と将来の国民にこの権利を保障しています。"]}, {"q": ["How must the people preserve their freedoms and rights, according to Article 12?", "第12条によると、自由と権利は何によって保持する？"], "a": [["By their constant effort", "国民の不断の努力"], ["By paying a fee", "料金を払うこと"], ["By orders from the government", "政府の命令"]], "why": ["Rights must not be abused and are to be used for the public welfare.", "権利は濫用してはならず、公共の福祉のために利用します。"]}, {"q": ["Which right is in Article 13?", "第13条の権利は？"], "a": [["The right to pursue happiness", "幸福追求権"], ["The right to strike", "争議権"], ["The right of petition", "請願権"]], "why": ["Article 13 respects every person as an individual. It supports newer rights such as privacy.", "第13条は個人の尊重を定め、プライバシーの権利などの新しい人権の根拠にもなります。"]}, {"q": ["What can you do under Article 17 if a public official harms you illegally?", "公務員の不法行為で損害を受けたら、第17条により何ができる？"], "a": [["Ask the state or local government for damages", "国や地方公共団体に賠償を求める"], ["Stop paying taxes", "納税をやめる"], ["Dissolve the Diet", "国会を解散する"]], "why": ["This is the right to claim state compensation.", "これは国家賠償請求権です。"]}, {"q": ["What does Article 18 forbid?", "第18条が禁止しているのは？"], "a": [["Holding a person in bondage", "奴隷的な拘束"], ["Owning a business", "会社を持つこと"], ["Moving to another town", "引っ越し"]], "why": ["Forced labor is also banned, except as punishment for a crime.", "犯罪による処罰の場合を除き、意に反する苦役も禁止です。"]}, {"q": ["Which freedom is guaranteed by Article 23?", "第23条が保障する自由は？"], "a": [["Academic freedom", "学問の自由"], ["Freedom of movement", "移転の自由"], ["Freedom of religion", "信教の自由"]], "why": ["People are free to study, research and teach what they discover.", "研究し、その成果を発表し、教える自由が守られます。"]}, {"q": ["According to Article 24, what is marriage based on?", "第24条で、婚姻は何に基づいて成立する？"], "a": [["The mutual consent of the two people", "両性の合意"], ["The permission of the parents", "親の許可"], ["The decision of the mayor", "市長の決定"]], "why": ["Article 24 stresses individual dignity and equality in family life.", "第24条は、家庭生活における個人の尊厳と平等を定めています。"]}, {"q": ["What does Article 29 protect?", "第29条が保障するのは？"], "a": [["The right to own property", "財産権"], ["The right to vote", "選挙権"], ["The right to remain silent", "黙秘権"]], "why": ["Property may be taken for public use only with fair compensation.", "公共のために使う場合は、正当な補償が必要です。"]}, {"q": ["Which duty is in Article 30?", "第30条の義務は？"], "a": [["Paying taxes", "納税の義務"], ["Voting in every election", "すべての選挙で投票する義務"], ["Joining an army", "軍隊に入る義務"]], "why": ["The three duties are education, work and paying taxes.", "国民の三大義務は、教育を受けさせる義務、勤労の義務、納税の義務です。"]}, {"q": ["What does Article 31 require before someone is punished?", "第31条で、刑罰を科すには何が必要？"], "a": [["Procedures set by law", "法律の定める手続"], ["A vote by neighbors", "近所の人の投票"], ["An order from a company", "会社の命令"]], "why": ["This is called due process of law.", "これを法定手続の保障といいます。"]}, {"q": ["What is usually needed to arrest someone?", "逮捕するとき、原則として何が必要？"], "a": [["A warrant issued by a judge", "裁判官が出す令状"], ["A letter from the school", "学校からの手紙"], ["Permission from the Diet", "国会の許可"]], "why": ["Article 33. An exception is a person caught in the act.", "第33条。現行犯の場合は例外です。"]}, {"q": ["What does Article 36 absolutely forbid?", "第36条が絶対に禁止しているのは？"], "a": [["Torture and cruel punishments", "拷問と残虐な刑罰"], ["All fines", "すべての罰金"], ["Public trials", "裁判の公開"]], "why": ["No public official may use torture for any reason.", "公務員による拷問は、どんな理由があっても許されません。"]}, {"q": ["Which right does Article 38 give a suspect?", "第38条が被疑者などに認める権利は？"], "a": [["The right to remain silent", "黙秘権"], ["The right to leave the country at once", "すぐに国外へ出る権利"], ["The right to choose the judge", "裁判官を選ぶ権利"]], "why": ["No one can be forced to testify against themselves.", "誰も、自分に不利益な供述を強要されません。"]}, {"q": ["A person is held and then found not guilty. What can they ask for under Article 40?", "拘束された後に無罪になった人は、第40条で何を求められる？"], "a": [["Compensation from the state", "国への補償"], ["A seat in the Diet", "国会の議席"], ["Freedom from all taxes", "すべての税の免除"]], "why": ["This is the right to criminal compensation.", "これは刑事補償請求権です。"]}, {"q": ["What makes up the Diet?", "国会は何で構成される？"], "a": [["The House of Representatives and the House of Councillors", "衆議院と参議院"], ["The Cabinet and the courts", "内閣と裁判所"], ["The Prime Minister and the governors", "内閣総理大臣と知事"]], "why": ["Article 42 sets up two Houses.", "第42条は二院制を定めています。"]}, {"q": ["How long is the term of a member of the House of Representatives?", "衆議院議員の任期は？"], "a": [["4 years", "4年"], ["6 years", "6年"], ["2 years", "2年"]], "why": ["The term ends early if the House is dissolved.", "衆議院が解散されると、任期の途中で終わります。"]}, {"q": ["How long is the term of a member of the House of Councillors?", "参議院議員の任期は？"], "a": [["6 years", "6年"], ["4 years", "4年"], ["10 years", "10年"]], "why": ["Half of the members are elected every three years.", "3年ごとに半数が改選されます。"]}, {"q": ["Who chooses (designates) the Prime Minister?", "内閣総理大臣を指名するのは？"], "a": [["The Diet", "国会"], ["The Supreme Court", "最高裁判所"], ["The governors", "都道府県知事"]], "why": ["Article 67: the Prime Minister is chosen from among Diet members.", "第67条：国会議員の中から国会が指名します。"]}, {"q": ["How many Ministers of State must be Diet members?", "国務大臣のうち、国会議員でなければならないのは？"], "a": [["A majority", "過半数"], ["None", "いなくてもよい"], ["Exactly two", "ちょうど2人"]], "why": ["Article 68. This is part of the parliamentary cabinet system.", "第68条。議院内閣制の仕組みの一つです。"]}, {"q": ["The House of Representatives passes a no-confidence vote. What must the Cabinet do?", "衆議院で内閣不信任が可決されたら、内閣は？"], "a": [["Dissolve that House within 10 days or resign", "10日以内に衆議院を解散するか、総辞職する"], ["Continue with no change", "そのまま続ける"], ["Dissolve the Supreme Court", "最高裁判所を解散する"]], "why": ["This is Article 69.", "これは第69条の決まりです。"]}, {"q": ["Who tries judges in an impeachment court?", "弾劾裁判所で裁判官を裁くのは？"], "a": [["Members of the Diet", "国会議員"], ["Cabinet ministers", "国務大臣"], ["City mayors", "市長"]], "why": ["Article 64. The court is made of members of both Houses.", "第64条。両議院の議員で組織されます。"]}, {"q": ["What is the people's review used for?", "国民審査は何のためにある？"], "a": [["Deciding whether a Supreme Court justice should be dismissed", "最高裁判所の裁判官を辞めさせるかを決める"], ["Choosing the Prime Minister", "内閣総理大臣を選ぶ"], ["Passing the budget", "予算を決める"]], "why": ["Article 79. It is held together with elections for the House of Representatives.", "第79条。衆議院議員総選挙の際に行われます。"]}, {"q": ["What is the rule for trials under Article 82?", "第82条で、裁判の原則は？"], "a": [["They are held in public", "公開で行う"], ["They are always secret", "必ず非公開で行う"], ["They are held in the Diet", "国会で行う"]], "why": ["Open trials help keep justice fair.", "公開することで、公正な裁判を守ります。"]}, {"q": ["Who directly elects a mayor or governor?", "市長や知事を直接選ぶのは？"], "a": [["The local residents", "地域の住民"], ["The Prime Minister", "内閣総理大臣"], ["The Diet", "国会"]], "why": ["Article 93 is part of local autonomy.", "第93条は地方自治の仕組みです。"]}, {"q": ["What is the Constitution's position among Japan's laws?", "日本の法の中で、憲法の位置づけは？"], "a": [["The supreme law", "最高法規"], ["The same as a city ordinance", "市の条例と同じ"], ["Below Cabinet orders", "政令より下"]], "why": ["Article 98: laws that go against it have no effect.", "第98条：憲法に反する法律は効力を持ちません。"]}, {"q": ["Who has the duty to respect and uphold the Constitution under Article 99?", "第99条で、憲法を尊重し擁護する義務を負うのは？"], "a": [["The Emperor, ministers, Diet members, judges and public officials", "天皇、大臣、国会議員、裁判官、公務員"], ["Only foreign visitors", "外国人旅行者だけ"], ["Only company presidents", "会社の社長だけ"]], "why": ["The Constitution limits those who hold power. This idea is constitutionalism.", "憲法は権力を持つ人をしばります。これが立憲主義です。"]}, {"q": ["When was the Constitution of Japan promulgated?", "日本国憲法が公布されたのは？"], "a": [["November 3, 1946", "1946年11月3日"], ["May 3, 1947", "1947年5月3日"], ["August 15, 1945", "1945年8月15日"]], "why": ["November 3 is now Culture Day.", "11月3日は現在「文化の日」です。"]}, {"q": ["When did the Constitution of Japan take effect?", "日本国憲法が施行されたのは？"], "a": [["May 3, 1947", "1947年5月3日"], ["November 3, 1946", "1946年11月3日"], ["February 11, 1889", "1889年2月11日"]], "why": ["May 3 is Constitution Memorial Day.", "5月3日は「憲法記念日」です。"]}, {"q": ["Which House receives the budget first?", "予算を先に審議するのはどちら？"], "a": [["The House of Representatives", "衆議院"], ["The House of Councillors", "参議院"], ["Either one, chosen by the courts", "裁判所が選ぶ方"]], "why": ["Article 60. This is one power where the lower House comes first.", "第60条。衆議院の予算先議権といいます。"]}, {"q": ["What do the Emperor's acts in matters of state require?", "天皇の国事行為に必要なのは？"], "a": [["The advice and approval of the Cabinet", "内閣の助言と承認"], ["The approval of the police", "警察の許可"], ["A national referendum", "国民投票"]], "why": ["Article 3. The Cabinet takes responsibility.", "第3条。責任は内閣が負います。"]}, {"q": ["Which secrecy does Article 21 protect?", "第21条が守る秘密は？"], "a": [["The secrecy of communications", "通信の秘密"], ["The secrecy of the national budget", "国の予算の秘密"], ["The secrecy of court rulings", "判決の秘密"]], "why": ["Letters and phone calls must not be checked without legal grounds.", "手紙や電話の内容を、むやみに調べてはいけません。"]}];
+const BASIC=()=>[...BASES,...STAGES.flatMap(x=>x.qs)];
+const allQ=()=>[...BASIC(),...EXTRA];
+let cleared={},pick=0;try{cleared=JSON.parse(localStorage.getItem('hrc-cleared'))||{}}catch(e){}
+// questions already answered correctly, kept between games when the browser allows it
+let solved={};try{solved=JSON.parse(localStorage.getItem('hrc-solved'))||{}}catch(e){}
+STAGES.forEach((x,i)=>{if(cleared[i])x.qs.forEach(q=>solved[q.q[0]]=1)});
+function markSolved(q){solved[q]=1;try{localStorage.setItem('hrc-solved',JSON.stringify(solved))}catch(e){}}
+// first the unsolved basic 19, then the unsolved 31 others, then all 50 again
+function nextPool(){const open=l=>l.filter(q=>!solved[q.q[0]]);
+ let p=open(BASIC());if(!p.length)p=open(EXTRA);return p.length?p:allQ()}
+function startStage(i){
+ start(pick);
+ [...enemies.map(e=>e.g)].forEach(o=>scene.remove(o));enemies=[];
+ BASES.forEach(b=>{b.done=true;b.beam.visible=false;b.ring.visible=false});
+ G.stage=i;G.round=0;G.boss=true;G.queue=[];setSky(i===ENDLESS?0x3a1030:STAGES[i].sky);
+ story([[LIBRA,'New trouble in the city! Clear each wave of enemies, then answer a question.','街で新しい事件です！敵の波をたおしてから、問題に答えてください。']],nextWave);
+}
+function nextWave(){
+ const n=Math.min(6,2+G.round+(G.stage<ENDLESS?Math.floor(G.stage/2):0));
+ for(let i=0;i<n;i++){const a=i/n*6.28+G.round,o={x:player.x+Math.cos(a)*20,z:player.z+Math.sin(a)*20};collide(o,1.5);
+  addEnemy(i%2?'shadow':'robot',o.x,o.z).alert=true}
+ say(`Wave ${G.round+1}: defeat the enemies!`,`第${G.round+1}波：敵をたおそう！`,3);
+}
+function stageQuiz(){
+ let q;
+ if(G.stage===ENDLESS){if(!G.queue.length){G.queue=shuffle(nextPool());
+   // never repeat the previous question right away, even across rounds or retries
+   if(G.queue[G.queue.length-1].q===lastQ)G.queue.unshift(G.queue.pop())}
+  q=G.queue.pop();lastQ=q.q}else q=STAGES[G.stage].qs[G.round];
+ quizBase={...q,name:stageName(G.stage),done:false,tries:0,beam:{}};
+ shots.forEach(x=>scene.remove(x.m));shots=[];feedback=null;quizOrder=shuffle([0,1,2]);setMode('quiz');
+}
+function stageContinue(){
+ G.round++;resume();
+ if(G.stage!==ENDLESS&&G.round>=STAGES[G.stage].qs.length){
+  cleared[G.stage]=true;try{localStorage.setItem('hrc-cleared',JSON.stringify(cleared))}catch(e){}
+  setMode('clear');return}
+ G.hp=Math.min(100,G.hp+25);G.energy=100;nextWave();
+}
+function setSky(c){scene.background.setHex(c);scene.fog.color.setHex(c)}
+
+// ---------- customize ----------
+let spin=0;
+function openLook(){
+ [...enemies.map(e=>e.g),...shots.map(x=>x.m),...items.map(i=>i.m),...sparks.map(x=>x.m)].forEach(o=>scene.remove(o));
+ enemies=[];shots=[];items=[];sparks=[];G=null;spin=0;
+ setSky(0x141c48);buildAvatar(pick);avatar.position.set(0,0,10);setMode('custom');
+}
+const hex=n=>'#'+n.toString(16).padStart(6,'0');
+function lookHTML(){
+ const on='outline:3px solid var(--gold);';
+ return `<h2>${t('Customize your hero','キャラクターの見た目')}</h2>`
+ +`<div class="row">${HEROES.map((h,i)=>`<button data-act="lookhero" data-i="${i}" style="${i===pick?on:''}">${t(...h.name)}</button>`).join('')}</div>`
+ +PARTS.map((p,n)=>`<p><b>${t(...p.name)}</b></p><div class="swatches">${p.colors
+   ?p.colors.map(c=>`<button class="sw" data-act="look" data-k="${p.k}" data-i="${c}" aria-label="color" style="background:${c<0?HEROES[pick].color:hex(c)};${look3[p.k]===c?on:''}">${c<0?'★':''}</button>`).join('')
+   :p.opts.map((o,i)=>`<button data-act="look" data-k="${p.k}" data-i="${i}" style="${look3[p.k]===i?on:''}">${t(...o)}</button>`).join('')}</div>`).join('')
+ +`<div class="row"><button data-act="title">${t('Done','決定')} ✔</button><button data-act="random">🎲 ${t('Random','おまかせ')}</button><button data-act="reset">${t('Reset','もとに戻す')}</button>${trBtn()}</div>`;
+}
+function changeLook(){saveLook();buildAvatar(pick);avatar.position.set(0,0,10);render()}
+
+// ---------- screens ----------
+function show(html){$('screen').className=mode==='custom'?'side':'';$('screen').innerHTML=`<div class="card">${html}</div>`;$('screen').hidden=false}
+const trBtn=()=>`<button data-act="tr">${ja?'Hide Japanese (T)':'日本語訳を表示 (T)'}</button>`;
+let quizBase=null,quizOrder=[],feedback=null;
+function render(){
+ if(mode==='title')show(`<h1>HUMAN RIGHTS: CHAMPION</h1>
+  <p>${t('A mysterious group is taking away freedom and equality in a future city. Fight back, take back four bases, and protect human rights!','未来の都市で、謎の組織が自由と平等を奪おうとしています。戦って4つの拠点を取り戻し、人権を守ろう！')}</p>
+  <h2>${t('Choose your hero','ヒーローを選ぼう')}</h2>
+  <div class="list">${HEROES.map((h,i)=>`<button data-act="hero" data-i="${i}"><b style="color:${h.color}">${i+1}. ${t(...h.name)}</b><br>${t(...h.desc)}</button>`).join('')}</div>
+  <p class="keys">${t('Left stick: move / Drag the screen: look around / Buttons: attack, jump, skill, use, run, view / T: Japanese. A keyboard also works.','左のスティック：移動／画面をドラッグ：視点／ボタン：攻撃・ジャンプ・特殊能力・使う・走る・視点切替／T：日本語訳。キーボードでも遊べます。')}</p>
+  <div class="row"><button data-act="custom">👕 ${t('Customize character','見た目を変える')}</button><button data-act="stages">★ ${t('Extra Stages (more questions)','追加ステージ（問題がもっと出る）')}</button>${trBtn()}</div>`);
+ else if(mode==='pause')show(`<h2>${t('Paused','一時停止中')}</h2>
+  ${lastMsg?`<p>${t(...lastMsg)}</p>`:''}
+  <p>${t('Goal: defeat the guards at each light beam, step into the ring, and tap E.','目的：光の柱の下の敵を倒し、輪の中に入ってEボタンを押そう。')}</p>
+  <p class="keys">${t('Left stick: move / Drag: look around / Attack button: shoot (it aims for you at nearby enemies) / E: pick up, start quiz.','左のスティック：移動／ドラッグ：視点／Attackボタン：攻撃（近くの敵を自動でねらう）／E：拾う・クイズ開始')}</p>
+  <div class="row"><button data-act="resume">${t('Resume','再開する')}</button>${trBtn()}</div>`);
+ else if(mode==='custom')show(lookHTML());
+ else if(mode==='stages')show(`<h2>${t('Extra Stages','追加ステージ')}</h2><p>${t('Choose your hero, then a stage.','ヒーローを選んでから、ステージを選ぼう。')}</p>
+  <div class="row">${HEROES.map((h,i)=>`<button data-act="pick" data-i="${i}" style="${i===pick?'border-color:var(--gold);background:#4a3d12':''}">${i===pick?'✔ ':''}${t(...h.name)}</button>`).join('')}</div>
+  <div class="list">${[...STAGES,0].map((x,i)=>`<button data-act="stage" data-i="${i}">${cleared[i]?'★ ':''}${i<ENDLESS?`${i+1}. `:'∞ '}${t(...stageName(i))}</button>`).join('')}</div>
+  <div class="row"><button data-act="title">${t('Back','もどる')}</button>${trBtn()}</div>`);
+ else if(mode==='clear')show(`<h1>${t('Stage Clear!','ステージクリア！')}</h1><p>★ ${t(...stageName(G.stage))}</p><p>${t('Score','スコア')}: <b>${G.score}</b></p>
+  <div class="row">${G.stage<ENDLESS?`<button data-act="stage" data-i="${G.stage+1}">${t('Next stage','次のステージ')} ▶</button>`:''}<button data-act="stages">${t('Stage select','ステージ選択')}</button>${trBtn()}</div>`);
+ else if(mode==='story'){const [who,e,j]=lines[line];show(`<h2>${t(...who)}</h2><p>${t(e,j)}</p>
+  <div class="row"><button data-act="line">${t('Next','次へ')} ▶</button><button data-act="skip">${t('Skip','スキップ')}</button>${trBtn()}</div>`)}
+ else if(mode==='quiz'){const b=quizBase;show(`<h2>STAGE: ${t(...b.name)}</h2><p><b>${t(...b.q)}</b></p>
+  <div class="list">${quizOrder.map((k,n)=>`<button data-act="ans" data-i="${k}">${n+1}. ${t(...b.a[k])}</button>`).join('')}</div>
+  ${feedback==='wrong'?`<p style="color:var(--bad)">${t('Not quite. Read the hint and try again.','おしい。解説を読んでもう一度。')}</p><p>${t(...b.why)}</p>`:''}
+  <div class="row">${trBtn()}</div>`)}
+ else if(mode==='right'){const b=quizBase;show(`<h2 style="color:var(--good)">${(G.stage===null?t('Correct! Base captured.','正解！拠点を確保した。'):t('Correct!','正解！'))}</h2><p>${t(...b.why)}</p>
+  <div class="row"><button data-act="next">${t('Continue','続ける')}</button>${trBtn()}</div>`)}
+ else if(mode==='over')show(`<h1>${t('Game Over','ゲームオーバー')}</h1><p>${t('Score','スコア')}: ${G.score}</p>
+  <div class="row"><button data-act="${G.stage===null?'hero':'stage'}" data-i="${G.stage===null?G.hero:G.stage}">${t('Try again','もう一度')}</button><button data-act="title">${t('Change hero','ヒーローを変える')}</button>${trBtn()}</div>`);
+ else if(mode==='win')show(`<h1>${t('You are the Champion!','君がチャンピオンだ！')}</h1>
+  <p>${t('You protected equality, freedom of expression, the right to life, and the principles of the Constitution.','平等、表現の自由、生存権、そして憲法の三大原則を守りました。')}</p>
+  <p>${t('Score','スコア')}: <b>${G.score}</b></p><div class="row"><button data-act="stages">★ ${t('Extra Stages','追加ステージへ')}</button><button data-act="title">${t('Play again','もう一度遊ぶ')}</button>${trBtn()}</div>`);
+}
+function setMode(m){mode=m;keys={};firing=false;stopTouch();render();hud()}
+function resume(){mode='play';byT=false;$('screen').hidden=true;keys={};stopTouch();hud()}
+function toggleJa(){
+ ja=!ja;
+ if(mode==='play'&&ja){byT=true;setMode('pause')}else if(mode==='pause'&&!ja&&byT){byT=false;resume()}else render();
+ hud();if(msgT>0&&lastMsg)$('msg').innerHTML=t(...lastMsg);
+}
+function answer(k){
+ const b=quizBase;
+ if(k!==0){b.tries++;feedback='wrong';render();return}
+ markSolved(b.q[0]);
+ if(G.stage!==null){G.score+=b.tries?100:200;setMode('right');return}
+ b.done=true;b.beam.visible=false;G.score+=500+(b.tries?0:200);G.hp=Math.min(100,G.hp+30);setMode('right');
+}
+function afterQuiz(){
+ if(G.stage!==null){stageContinue();return}
+ const d=BOSSES[BASES.indexOf(quizBase)];
+ story([[LIBRA,...d.thanks]],()=>{
+  if(BASES.every(b=>b.done)&&!G.boss)story(FINAL_INTRO,()=>{G.boss=true;G.hp=100;G.energy=100;addEnemy('boss',0,-12,null,FINAL);
+   say('FINAL BOSS: Overlord Zero, in the center of the city!','ラスボス：街の中心のゼロ総統を倒せ！',5)});
+  else say('Base restored. Go to the next light beam.','拠点を取り戻した。次の光の柱へ向かおう。')});
+}
+$('screen').addEventListener('click',ev=>{
+ const b=ev.target.closest('button');if(!b)return;const a=b.dataset.act,i=+b.dataset.i;
+ if(a==='hero')start(i);else if(a==='tr')toggleJa();else if(a==='resume'){ja=false;resume()}
+ else if(a==='ans')answer(i);else if(a==='next')afterQuiz();else if(a==='line')next();else if(a==='skip')next(true);else if(a==='title')setMode('title');
+ else if(a==='stages')setMode('stages');
+ else if(a==='custom')openLook();
+ else if(a==='lookhero'){pick=i;changeLook()}
+ else if(a==='look'){look3[b.dataset.k]=i;changeLook()}
+ else if(a==='random'){PARTS.forEach(p=>{const l=p.colors||p.opts,j=Math.floor(Math.random()*l.length);look3[p.k]=p.colors?l[j]:j});changeLook()}
+ else if(a==='reset'){look3={...DEFAULT_LOOK};changeLook()}else if(a==='pick'){pick=i;render()}else if(a==='stage')startStage(i);
+});
+
+// ---------- input ----------
+addEventListener('keydown',ev=>{
+ const c=ev.code;if(ev.repeat)return;
+ if(c==='KeyT'){toggleJa();return}
+ if(mode==='title'&&/^Digit[123]$/.test(c)){start(+c.slice(5)-1);return}
+ if(mode==='quiz'&&/^Digit[123]$/.test(c)){answer(quizOrder[+c.slice(5)-1]);return}
+ if(mode==='pause'&&(c==='Escape'||c==='KeyP')){ja=false;resume();return}
+ if(mode==='story'&&(c==='Enter'||c==='Space')){ev.preventDefault();next();return}
+ if(mode!=='play')return;
+ keys[c]=true;
+ if(c==='Space'){ev.preventDefault();if(player.y===0)vy=8.5}
+ if(c==='KeyV'){third=!third;placeCamera()}
+ if(c==='KeyP')setMode('pause');
+ if(c==='KeyQ')ability();
+ if(c==='KeyE'||c==='Enter'){ev.preventDefault();interact()}
+});
+addEventListener('keyup',ev=>keys[ev.code]=false);
+// drag the 3D view to look around (finger or mouse); a mouse button also attacks
+let look=null,jx=0,jy=0,stick=null,running=false,fireId=null;
+const view=$('view'),pad=$('pad');
+function turn(dx,dy){yaw-=dx*.006;pitch=Math.max(-1.2,Math.min(1.2,pitch-dy*.006))}
+view.addEventListener('pointerdown',ev=>{if(mode!=='play'||look)return;look={id:ev.pointerId,x:ev.clientX,y:ev.clientY,mouse:ev.pointerType==='mouse'};
+ if(look.mouse)firing=true;view.setPointerCapture(ev.pointerId)});
+view.addEventListener('pointermove',ev=>{if(!look||ev.pointerId!==look.id)return;turn(ev.clientX-look.x,ev.clientY-look.y);look.x=ev.clientX;look.y=ev.clientY});
+const endLook=ev=>{if(look&&ev.pointerId===look.id){if(look.mouse)firing=false;look=null}};
+function moveStick(ev){const r=pad.getBoundingClientRect();let x=(ev.clientX-r.left-r.width/2)/45,y=(ev.clientY-r.top-r.height/2)/45;
+ const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}jx=x;jy=y;$('knob').style.transform=`translate(${x*40}px,${y*40}px)`}
+function endStick(){stick=null;jx=jy=0;$('knob').style.transform=''}
+pad.addEventListener('pointerdown',ev=>{stick=ev.pointerId;pad.setPointerCapture(ev.pointerId);moveStick(ev)});
+pad.addEventListener('pointermove',ev=>{if(ev.pointerId===stick)moveStick(ev)});
+const endFire=ev=>{if(ev.pointerId===fireId){fireId=null;firing=false}};
+['pointerup','pointercancel'].forEach(n=>{view.addEventListener(n,endLook);pad.addEventListener(n,ev=>{if(ev.pointerId===stick)endStick()});addEventListener(n,endFire)});
+function stopTouch(){look=null;fireId=null;endStick()}
+function press(k,el,id){
+ if(k==='KeyT'){toggleJa();return}
+ if(mode!=='play')return;
+ if(k==='fire'){fireId=id;firing=true;aimAssist()}
+ else if(k==='run'){running=!running;el.classList.toggle('on',running)}
+ else if(k==='Space'){if(player.y===0)vy=8.5}
+ else if(k==='KeyV'){third=!third;placeCamera()}
+ else if(k==='KeyQ')ability();else if(k==='KeyE')interact();else if(k==='KeyP')setMode('pause');
+}
+// attack and the small top buttons react on touch-down so they work while the stick is held
+[...document.querySelectorAll('#btns button,#top button')].forEach(el=>{
+ el.addEventListener('pointerdown',ev=>{ev.preventDefault();press(el.dataset.k,el,ev.pointerId)});
+});
+$('game').addEventListener('contextmenu',ev=>ev.preventDefault());
+// fingers are less precise than a mouse, so turn toward the enemy closest to the crosshair
+function aimAssist(){
+ let best=null,bd=.6;
+ for(const e of enemies){const p=e.g.position,dx=p.x-player.x,dz=p.z-player.z;if(Math.hypot(dx,dz)>35)continue;
+  const a=Math.atan2(-dx,-dz),diff=Math.abs(Math.atan2(Math.sin(a-yaw),Math.cos(a-yaw)));if(diff<bd){bd=diff;best=e}}
+ if(!best)return;
+ for(let i=0;i<3;i++){placeCamera();const p=best.g.position,c=camera.position,dx=p.x-c.x,dz=p.z-c.z;
+  yaw=Math.atan2(-dx,-dz);pitch=Math.atan2((best.type==='boss'?2.8:1.2)-c.y,Math.hypot(dx,dz))}
+ placeCamera();
+}
+
+// ---------- actions ----------
+const nearItem=()=>items.find(i=>i.off<=0&&Math.hypot(i.m.position.x-player.x,i.m.position.z-player.z)<2.8);
+const nearBase=()=>BASES.find(b=>!b.done&&Math.hypot(b.x-player.x,b.z-player.z)<6.5);
+const guards=b=>enemies.filter(e=>e.base===b).length;
+function interact(){
+ const it=nearItem();
+ if(it){const k=it.kind;
+  if(k==='heal')G.hp=Math.min(100,G.hp+40);if(k==='energy')G.energy=Math.min(100,G.energy+60);
+  if(k==='shield')G.shield=50;if(k==='boost')G.boost=8;
+  it.off=25;it.m.visible=false;say(`Got: ${ITEMS[k].n[0]}`,`${ITEMS[k].n[1]}を手に入れた`,2);return}
+ const b=nearBase();if(!b)return;
+ if(guards(b)){say('Defeat the enemies here first!','先にここの敵を倒そう！',2);return}
+ quizBase=b;feedback=null;quizOrder=shuffle([0,1,2]);setMode('quiz');
+}
+function ability(){
+ if(G.energy<50){say('Not enough energy.','エネルギーが足りない。',2);return}
+ G.energy-=50;
+ if(G.hero===0){G.dash=.45;say('Dash!','高速ダッシュ！',1)}
+ else if(G.hero===1){G.barrier=5;say('Barrier up!','バリア展開！',2)}
+ else{G.hp=Math.min(100,G.hp+50);say('Healed!','体力を回復！',2)}
+}
+const ray=new THREE.Raycaster();
+function fire(){
+ G.cool=.22;camera.updateMatrixWorld();ray.setFromCamera({x:0,y:0},camera);
+ const targets=solids.slice();enemies.forEach(e=>{e.g.updateMatrixWorld(true);targets.push(...e.g.children)});
+ // ignore anything between the camera and the hero
+ ray.near=third?Math.max(0,camera.position.distanceTo(new THREE.Vector3(player.x,player.y+1.8,player.z))-.5):0;
+ const hit=ray.intersectObjects(targets)[0];
+ const end=hit?hit.point:ray.ray.at(60,new THREE.Vector3());
+ const from=third?new THREE.Vector3(player.x+Math.cos(yaw)*.5-Math.sin(yaw)*.5,player.y+1.4,player.z-Math.sin(yaw)*.5-Math.cos(yaw)*.5)
+  :new THREE.Vector3(.35,-.3,-1).applyMatrix4(camera.matrixWorld);
+ const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints([from,end]),new THREE.LineBasicMaterial({color:HEROES[G.hero].color}));
+ scene.add(line);sparks.push({m:line,life:.07});
+ const e=hit&&hit.object.userData.enemy;if(e)damageEnemy(e,20);
+}
+function damageEnemy(e,n){
+ e.hp-=n;e.alert=true;if(e.hp>0)return;
+ burst(e.g.position.clone().setY(e.type==='boss'?2.8:1.2),0xbff6ff);scene.remove(e.g);enemies.splice(enemies.indexOf(e),1);
+ G.score+=e.type==='boss'?1000:100;
+ if(e.type==='boss'){
+  shots.forEach(x=>scene.remove(x.m));shots=[];
+  if(!e.base){story(ENDING,()=>setMode('win'));return}
+  G.hp=Math.min(100,G.hp+40);G.energy=100;say('General defeated! Step into the ring and tap E.','幹部を倒した！輪の中でEボタンを押そう。',4);return}
+ if(e.base&&!guards(e.base)&&!e.base.done)say('Guards defeated! Their general is coming. Stay near the base.','見張りを倒した！幹部が来るぞ。拠点の近くにいよう。',4);
+}
+function hurt(n){
+ if(G.barrier>0||G.dash>0)return;n*=HEROES[G.hero].defense;
+ const a=Math.min(G.shield,n);G.shield-=a;G.hp-=n-a;G.hurt=.6;
+}
+function attack(e){
+ if(e.type!=='boss'){shoot(e,0);return}
+ e.n=(e.n||0)+1;const i=e.base?BASES.indexOf(e.base):4;
+ let a=i===0?[-.3,0,.3]:i===3?[-.1,0,.1]:[0];
+ if(i===1||(i===4&&e.n%3===0))a=e.n%2?[-.5,-.25,0,.25,.5]:[-.38,-.13,.13,.38];
+ if(i===4&&a.length===1)a=[-.22,0,.22];
+ a.forEach(x=>shoot(e,x));
+ // the Neglector and a weakened Overlord call shadows
+ if((i===2||(i===4&&e.hp<e.max/2))&&e.n%3===0&&enemies.filter(x=>x.type==='shadow'&&!x.base).length<3){
+  const o={x:e.g.position.x+3,z:e.g.position.z};collide(o,1);addEnemy('shadow',o.x,o.z).alert=true}
+}
+function shoot(e,angle){
+ const p=e.g.position,y=e.type==='boss'?2.6:1.7;
+ const d=new THREE.Vector3(player.x-p.x,player.y+1.3-y,player.z-p.z).normalize().applyAxisAngle(new THREE.Vector3(0,1,0),angle);
+ const m=mesh(new THREE.SphereGeometry(.28,8,8),new THREE.MeshBasicMaterial({color:0xff5d7a}),p.x,y,p.z);
+ shots.push({m,v:d.multiplyScalar(13),life:4});
+}
+
+// ---------- update ----------
+function update(dt){
+ const h=HEROES[G.hero];
+ let f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-jy,s=(keys.KeyD?1:0)-(keys.KeyA?1:0)+jx;
+ yaw+=((keys.ArrowLeft?1:0)-(keys.ArrowRight?1:0))*2.2*dt;
+ if(G.dash>0&&!f&&!s)f=1;
+ const moving=Math.hypot(f,s)>.1,run=running||keys.ShiftLeft||keys.ShiftRight?1.5:1;
+ const len=Math.max(1,Math.hypot(f,s)),v=h.speed*run*(G.boost>0?1.45:1)*(G.dash>0?3.2:1)*dt/len;
+ const mx=-Math.sin(yaw)*f+Math.cos(yaw)*s,mz=-Math.cos(yaw)*f-Math.sin(yaw)*s;
+ player.x+=mx*v;player.z+=mz*v;collide(player,.7);
+ vy-=24*dt;player.y+=vy*dt;if(player.y<=0){player.y=0;vy=0}
+ // face the aim direction while attacking, otherwise the way you walk
+ const goal=firing?yaw+Math.PI:moving?Math.atan2(mx,mz):face;
+ face+=Math.atan2(Math.sin(goal-face),Math.cos(goal-face))*Math.min(1,dt*14);
+ walk=moving?walk+dt*9*run:0;
+ const swing=player.y>0?.5:Math.sin(walk)*.7;
+ legs[0].rotation.x=swing;legs[1].rotation.x=-swing;
+ arms[0].rotation.x=-swing*.8;arms[1].rotation.x=firing?-1.5:swing*.8;
+ avatar.position.set(player.x,player.y,player.z);avatar.rotation.y=face;
+ placeCamera();
+ ['cool','dash','boost','barrier','hurt'].forEach(k=>G[k]=Math.max(0,G[k]-dt));
+ G.energy=Math.min(100,G.energy+3*dt);if(G.hero===2)G.hp=Math.min(100,G.hp+1.5*dt);
+ if(firing&&G.cool<=0){if(fireId!==null)aimAssist();fire()}
+ if(mode!=='play')return;
+ const due=BASES.find(b=>!b.done&&!b.bossSeen&&!guards(b)&&Math.hypot(b.x-player.x,b.z-player.z)<15);
+ if(due){meetBoss(due);return}
+ for(const e of enemies){
+  const p=e.g.position,dx=player.x-p.x,dz=player.z-p.z,d=Math.hypot(dx,dz)||1;
+  if(d<20)e.alert=true;
+  if(!e.alert)continue;
+  e.g.rotation.y=Math.atan2(dx,dz);
+  const keep=e.type==='robot'?9:e.type==='boss'?8:1.4;
+  if(d>keep){const o={x:p.x+dx/d*e.speed*dt,z:p.z+dz/d*e.speed*dt};collide(o,e.r*.7);p.x=o.x;p.z=o.z}
+  if(e.type==='shadow'){if(d<1.8)hurt(14*dt)}
+  else{e.cd-=dt;if(e.cd<=0&&d<28){e.cd=e.type==='boss'?(e.base?2:1.6):2.4;attack(e)}}
+ }
+ for(let i=shots.length-1;i>=0;i--){const s=shots[i],p=s.m.position;p.addScaledVector(s.v,dt);s.life-=dt;
+  const hit=Math.hypot(p.x-player.x,p.y-player.y-1.3,p.z-player.z)<1;if(hit)hurt(9);
+  if(hit||s.life<=0||walls.some(w=>Math.abs(p.x-w.x)<w.w&&Math.abs(p.z-w.z)<w.d)){scene.remove(s.m);shots.splice(i,1)}}
+ items.forEach(i=>{i.m.rotation.y+=dt*2;if(i.off>0){i.off-=dt;if(i.off<=0)i.m.visible=true}});
+ G.spawn-=dt;
+ if(G.stage!==null){G.spawn=9;if(!enemies.length&&G.hp>0){stageQuiz();return}}
+ if(G.spawn<=0){G.spawn=9;if(enemies.filter(e=>!e.base&&e.type!=='boss').length<4){
+  const a=Math.random()*6.28,o={x:player.x+Math.cos(a)*25,z:player.z+Math.sin(a)*25};collide(o,1.5);
+  addEnemy(Math.random()<.5?'robot':'shadow',o.x,o.z).alert=true}}
+ if(G.hp<=0){G.hp=0;setMode('over')}
+}
+function hud(){
+ const on=G&&mode!=='title'&&mode!=='stages'&&mode!=='custom';
+ ['goals','stats','map','cross'].forEach(i=>$(i).hidden=!on);
+ ['pad','btns','top'].forEach(i=>$(i).hidden=mode!=='play');
+ if(mode!=='play'){$('msg').hidden=true;$('prompt').hidden=true;$('boss').hidden=true}
+ if(!on)return;
+ const bar=(e,j,v,c)=>`${t(e,j)} ${Math.ceil(v)}<div class="bar"><i style="width:${v}%;background:${c}"></i></div>`;
+ $('stats').innerHTML=bar('Health','体力',G.hp,'var(--good)')+bar('Energy (Q: 50)','エネルギー',G.energy,'var(--cyan)')+bar('Shield','シールド',G.shield,'var(--gold)')+`${t('Score','スコア')}: <b>${G.score}</b>`;
+ $('goals').innerHTML=BASES.map(b=>`<div style="color:#${b.color.toString(16).padStart(6,'0')}">${b.done?'✔':'○'} ${b.name[ja?1:0]}</div>`).join('');
+ if(G.stage!==null)$('goals').innerHTML=`★ ${t(...stageName(G.stage))}<br>${t('Question','問題')} ${G.round+1}${G.stage<ENDLESS?' / 3':''}<br>${t('Enemies','敵')}: ${enemies.length}`;
+ if(mode!=='play')return;
+ const boss=enemies.find(e=>e.type==='boss');$('boss').hidden=!boss;
+ if(boss)$('boss').innerHTML=`${t(...boss.info.name)}<div class="bar"><i style="width:${Math.max(0,boss.hp/boss.max*100)}%;background:var(--bad)"></i></div>`;
+ const it=nearItem(),b=nearBase();
+ $('prompt').hidden=!(it||b);
+ if(it)$('prompt').innerHTML=t(`Tap E: pick up ${ITEMS[it.kind].n[0]}`,`Eボタン：${ITEMS[it.kind].n[1]}を拾う`);
+ else if(b)$('prompt').innerHTML=enemies.some(e=>e.base===b&&e.type==='boss')?t(`Defeat ${b&&BOSSES[BASES.indexOf(b)].name[0]}!`,'幹部を倒そう！'):guards(b)?t(`Guards left: ${guards(b)}`,`残りの見張り：${guards(b)}`):t('Tap E to start the quiz','Eボタンでクイズを開始');
+ const m=$('map').getContext('2d'),P=v=>70+v;
+ m.clearRect(0,0,140,140);
+ m.fillStyle='#3b4a92';walls.forEach(w=>m.fillRect(P(w.x-w.w),P(w.z-w.d),w.w*2,w.d*2));
+ BASES.forEach(b=>{m.strokeStyle=b.done?'#888':'#'+b.color.toString(16).padStart(6,'0');m.lineWidth=2;m.beginPath();m.arc(P(b.x),P(b.z),6,0,7);m.stroke()});
+ enemies.forEach(e=>{m.fillStyle='#ff6b81';const r=e.type==='boss'?5:2;m.fillRect(P(e.g.position.x)-r,P(e.g.position.z)-r,r*2,r*2)});
+ m.save();m.translate(P(player.x),P(player.z));m.rotate(-yaw);m.fillStyle='#fff';m.beginPath();m.moveTo(0,-7);m.lineTo(4,4);m.lineTo(-4,4);m.fill();m.restore();
+}
+let last=0;
+function loop(now){
+ const dt=Math.min(.05,(now-last)/1000||0);last=now;
+ const c=$('view'),w=c.clientWidth,h=c.clientHeight;
+ if(c.width!==Math.floor(w*renderer.getPixelRatio())||c.height!==Math.floor(h*renderer.getPixelRatio())){renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+ if(mode==='play'){update(dt);
+  for(let i=sparks.length-1;i>=0;i--){const s=sparks[i];s.life-=dt;if(s.v){s.m.position.addScaledVector(s.v,dt);s.v.y-=12*dt}if(s.life<=0){scene.remove(s.m);sparks.splice(i,1)}}
+  if(msgT>0){msgT-=dt;$('msg').hidden=msgT<=0}
+  if(mode==='play'){$('msg').hidden=msgT<=0;hud();$('hurt').style.opacity=G.hurt}}
+ else{$('hurt').style.opacity=0;
+  if(mode==='custom'){
+   // keep the hero clear of the panel: left of it on wide screens, above it on tall ones
+   const wide=w>h;spin+=dt*.7;avatar.visible=true;avatar.rotation.y=spin;
+   // shift sideways by the panel's share, or tilt down so the hero sits in the upper part
+   camera.position.set(wide?Math.min(350,w*.52)/w*3.6*.767*w/h:0,1.7,wide?13.6:16);camera.rotation.set(wide?0:-.48,0,0);}if(mode==='title'||mode==='stages'){const a=now/9000;camera.position.set(Math.sin(a)*45,18,Math.cos(a)*45);camera.lookAt(0,3,0)}}
+ renderer.render(scene,camera);requestAnimationFrame(loop);
+}
+setMode('title');requestAnimationFrame(loop);
+</script>
+</body>
+</html>

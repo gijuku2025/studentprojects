@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Little Choices, True Happiness</title>
+<style>
+  :root {
+    --ink: #183b4e; --muted: #587482; --sky: #dff5f4; --mint: #c9efdf;
+    --blue: #5aa8bd; --gold: #f4c96b; --paper: #fffefa;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; color: var(--ink);
+    font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+    background: linear-gradient(145deg, #d9f3f3, #eef8e9 55%, #fff3d9);
+    display: grid; place-items: center; padding: 22px;
+  }
+  .game { width: min(780px, 100%); }
+  header { text-align: center; margin-bottom: 18px; }
+  .eyebrow { text-transform: uppercase; letter-spacing: .18em; font-size: .75rem; font-weight: 800; color: #47899a; }
+  h1 { margin: 7px 0 5px; font-size: clamp(2rem, 6vw, 3.25rem); line-height: 1.05; }
+  header p { margin: 8px auto; color: var(--muted); max-width: 560px; line-height: 1.5; }
+  .panel {
+    background: rgba(255,254,250,.94); border: 1px solid rgba(68,140,153,.2);
+    border-radius: 24px; padding: clamp(20px, 5vw, 34px);
+    box-shadow: 0 18px 55px rgba(42,103,112,.13);
+  }
+  .topline { display:flex; justify-content:space-between; gap:12px; align-items:center; flex-wrap:wrap; color:var(--muted); font-weight:700; font-size:.92rem; }
+  .progress { height:9px; background:#e6f0ec; border-radius:20px; overflow:hidden; margin:13px 0 24px; }
+  .progress > div { height:100%; width:0; background:linear-gradient(90deg,#69c6b0,#69b7d0); transition:width .35s; }
+  .scene-tag { color:#398b85; font-size:.78rem; text-transform:uppercase; letter-spacing:.12em; font-weight:900; }
+  h2 { font-size:clamp(1.35rem,4vw,1.8rem); margin:8px 0 12px; }
+  .story { color:#405f6b; font-size:1.06rem; line-height:1.7; margin:0 0 22px; }
+  .choices { display:grid; gap:11px; }
+  button {
+    font:inherit; cursor:pointer; border:0; border-radius:15px; padding:14px 17px;
+    transition:transform .15s, box-shadow .15s, background .15s;
+  }
+  button:focus-visible { outline:3px solid #e6a83c; outline-offset:3px; }
+  .choice {
+    text-align:left; color:var(--ink); background:#f0f8f5; border:1px solid #d7eae2;
+    line-height:1.45; font-weight:650;
+  }
+  .choice:hover:not(:disabled) { transform:translateY(-2px); background:#e4f5ed; box-shadow:0 6px 15px #183b4e12; }
+  .choice:disabled { cursor:default; opacity:.82; }
+  .choice.correct { background:#dcf5e5; border:2px solid #60b98a; }
+  .choice.incorrect { background:#fff0df; border:2px solid #e5b36b; }
+  .feedback { margin-top:18px; padding:15px 17px; background:#f4f8f5; border-radius:14px; line-height:1.55; }
+  .feedback strong { display:block; margin-bottom:4px; }
+  .actions { display:flex; justify-content:space-between; gap:12px; align-items:center; margin-top:20px; flex-wrap:wrap; }
+  .primary { color:white; background:#398f91; font-weight:800; padding:13px 21px; box-shadow:0 5px 12px #398f9130; }
+  .primary:hover { background:#28797e; transform:translateY(-1px); }
+  .quiet { color:#4d7580; background:transparent; padding:10px 4px; font-weight:700; }
+  .quiet:hover { text-decoration:underline; }
+  .start, .ending { text-align:center; }
+  .sun { font-size:3rem; margin:3px 0 10px; }
+  .start p, .ending p { color:var(--muted); line-height:1.7; max-width:570px; margin:10px auto 22px; }
+  .rules { display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin:18px 0 24px; }
+  .pill { background:#edf7f1; color:#47766d; padding:8px 12px; border-radius:30px; font-size:.85rem; font-weight:700; }
+  .score-big { font-size:3.3rem; font-weight:900; color:#398f91; margin:8px 0; }
+  .music-note { font-size:.8rem; color:#65818a; }
+  @media (max-width:520px) { body {padding:12px;} .panel {border-radius:19px;} .topline {font-size:.82rem;} }
+</style>
+</head>
+<body>
+<main class="game">
+  <header>
+    <div class="eyebrow">A choices &amp; reflection game</div>
+    <h1>Little Choices,<br>True Happiness</h1>
+    <p>Explore everyday moments and discover what can make life meaningful—not just exciting for a moment.</p>
+  </header>
+  <section class="panel" id="screen" aria-live="polite">
+    <div class="start">
+      <div class="sun" aria-hidden="true">☀️</div>
+      <div class="scene-tag">Your journey begins</div>
+      <h2>What is true happiness?</h2>
+      <p>Life gives us choices. Some feel good right away; others help us grow, connect with people, and feel proud of who we are. Read each situation and choose the response that best supports lasting well-being.</p>
+      <div class="rules">
+        <span class="pill">10 everyday scenarios</span>
+        <span class="pill">3 choices each</span>
+        <span class="pill">8 points to win</span>
+      </div>
+      <button class="primary" id="startBtn">Start the journey →</button>
+      <p class="music-note">♪ Gentle, original background melody — turn it on when the game starts.</p>
+    </div>
+  </section>
+  <footer style="text-align:center;padding:14px;color:#62818a;font-size:.8rem;">There may be more than one good way to live. Think about why your choice matters.</footer>
+</main>
+<script>
+const scenarios = [
+  {
+    tag:"Friendship", title:"A classmate is sitting alone",
+    story:"At lunch, you notice a classmate who has recently joined your school sitting alone. Your friends are already at your usual table.",
+    choices:[
+      {text:"Invite the classmate to join you, if they would like to.", good:true, why:"A small act of welcome can help someone feel included—and can build a meaningful friendship."},
+      {text:"Ignore them because changing your routine might be awkward.", good:false, why:"Staying comfortable is understandable, but a little kindness can make a real difference."},
+      {text:"Tell everyone they must sit with your group.", good:false, why:"Inclusion works best when it respects everyone's choice. A friendly invitation is better than pressure."}
+    ]
+  },
+  {
+    tag:"Achievement", title:"You didn't get the result you hoped for",
+    story:"You studied for a test, but your score is lower than you expected. You feel disappointed when you see a friend's much higher score.",
+    choices:[
+      {text:"Decide you are not good at this subject and stop trying.", good:false, why:"One result does not define your ability. Skills can grow with practice and support."},
+      {text:"Notice what was difficult, ask for help, and make a realistic plan.", good:true, why:"Learning from setbacks builds confidence that lasts longer than a single score."},
+      {text:"Pretend the test does not matter and refuse to look at feedback.", good:false, why:"Taking a gentle, honest look at feedback gives you a chance to improve."}
+    ]
+  },
+  {
+    tag:"Online life", title:"A post gets lots of likes",
+    story:"You share a photo online. Another student's post gets many more likes, and you start wondering whether people like you as much.",
+    choices:[
+      {text:"Keep checking the numbers until you feel better.", good:false, why:"Online reactions can change quickly and do not measure your worth."},
+      {text:"Post something exaggerated so people will notice you.", good:false, why:"You deserve to be yourself. Attention gained by pretending may not feel satisfying for long."},
+      {text:"Take a break from comparing and spend time on something you enjoy.", good:true, why:"Your value is not a popularity score. Real interests and relationships matter too."}
+    ]
+  },
+  {
+    tag:"Family", title:"A busy evening at home",
+    story:"Someone in your family has had a tiring day. You also have homework and would like some time to relax.",
+    choices:[
+      {text:"Offer a small, manageable help, then make time for your own needs.", good:true, why:"Thoughtful help and healthy boundaries can both be part of a caring home."},
+      {text:"Do every task for everyone, even if you become overwhelmed.", good:false, why:"Caring does not mean ignoring your own needs. It is okay to share what you can manage."},
+      {text:"Get angry because nobody should ever ask you for help.", good:false, why:"It is okay to feel tired, but a calm conversation can help everyone understand each other."}
+    ]
+  },
+  {
+    tag:"Honesty", title:"You make a mistake in a group project",
+    story:"You accidentally delete part of your group's work. Nobody has noticed yet, and you are worried your teammates will be upset.",
+    choices:[
+      {text:"Blame a technical problem without explaining what happened.", good:false, why:"Avoiding responsibility may make the problem harder to solve and weaken trust."},
+      {text:"Be honest, apologize, and help the group find a solution.", good:true, why:"Honesty and repair build trust. Mistakes can become chances to learn together."},
+      {text:"Stay silent and hope someone else fixes it.", good:false, why:"Speaking up gives your team the information it needs to recover the work."}
+    ]
+  },
+  {
+    tag:"Free time", title:"A free afternoon",
+    story:"You have finished your homework. You could spend the whole afternoon watching short videos, or choose something else.",
+    choices:[
+      {text:"Choose a balance: enjoy some screen time and do something active or creative too.", good:true, why:"A balanced afternoon can include fun, rest, movement, and activities that make you feel refreshed."},
+      {text:"Keep scrolling even after you stop enjoying it.", good:false, why:"Noticing how an activity makes you feel helps you decide when it is time for a change."},
+      {text:"Decide that relaxing is a waste of time.", good:false, why:"Rest is important. Happiness is not about being productive every minute."}
+    ]
+  },
+  {
+    tag:"Courage", title:"Someone is being left out",
+    story:"During a club activity, a few students keep choosing teams without including one person. You feel unsure what to do.",
+    choices:[
+      {text:"Join in with the exclusion so you won't stand out.", good:false, why:"Going along with unkind behavior can hurt someone and may leave you feeling uneasy."},
+      {text:"Quietly check in with the student and suggest a fair way to make teams.", good:true, why:"Respectful action can support others without turning the moment into a confrontation."},
+      {text:"Post about the students online to embarrass them.", good:false, why:"Public shaming can make the situation worse. A calm, helpful response is safer and kinder."}
+    ]
+  },
+  {
+    tag:"Gratitude", title:"A simple day",
+    story:"Nothing special happens today. You did your usual schoolwork, ate dinner, and talked briefly with someone you care about.",
+    choices:[
+      {text:"Decide the day was worthless because it was not exciting.", good:false, why:"Ordinary moments can still hold comfort, connection, and meaning."},
+      {text:"Think of one small thing you appreciated about today.", good:true, why:"Noticing small positives can help you recognize the good that is already part of life."},
+      {text:"Compare your day with someone's exciting highlight online.", good:false, why:"A highlight is only one small part of another person's life, not a fair comparison."}
+    ]
+  },
+  {
+    tag:"Personal values", title:"A chance to fit in",
+    story:"Your group wants to make fun of a student to get laughs. You want your friends to accept you, but the joke feels unfair.",
+    choices:[
+      {text:"Laugh along even though it does not feel right.", good:false, why:"Belonging should not require hurting someone or going against your values."},
+      {text:"Insult your friends so they know you are better than them.", good:false, why:"You can disagree without adding more hurt. Calm words are more constructive."},
+      {text:"Say you don't want to join in and gently change the subject.", good:true, why:"Acting with respect can help you feel proud of your choices and may shift the group's mood."}
+    ]
+  },
+  {
+    tag:"Well-being", title:"You feel overwhelmed",
+    story:"Several things are on your mind: schoolwork, a club commitment, and a disagreement with a friend. It all feels like too much.",
+    choices:[
+      {text:"Keep everything to yourself and expect yourself to solve it instantly.", good:false, why:"You do not have to handle every challenge alone or solve everything at once."},
+      {text:"Pause, break tasks into smaller steps, and talk to a trusted person.", good:true, why:"Rest, manageable steps, and support can make difficult moments easier to navigate."},
+      {text:"Give up on every responsibility without telling anyone.", good:false, why:"A conversation can help you adjust commitments and get support rather than leaving problems unresolved."}
+    ]
+  }
+];
+
+let index = 0, score = 0, answered = false, audioCtx = null, musicTimer = null, musicOn = false;
+const screen = document.getElementById("screen");
+
+function startGame() {
+  index = 0; score = 0; answered = false;
+  startMusic();
+  renderScenario();
+}
+function renderScenario() {
+  const s = scenarios[index];
+  screen.innerHTML = `
+    <div class="topline"><span>Scenario ${index+1} of ${scenarios.length}</span><span>⭐ Score: <b>${score}</b></span></div>
+    <div class="progress"><div style="width:${index/scenarios.length*100}%"></div></div>
+    <div class="scene-tag">${s.tag}</div>
+    <h2>${s.title}</h2>
+    <p class="story">${s.story}</p>
+    <div class="choices">${s.choices.map((c,i)=>`<button class="choice" data-choice="${i}">${String.fromCharCode(65+i)}. ${c.text}</button>`).join("")}</div>
+    <div id="feedback" aria-live="polite"></div>
+    <div class="actions"><button class="quiet" id="musicBtn">${musicOn ? "♫ Music on" : "♪ Music off"}</button><button class="primary" id="nextBtn" style="display:none">${index===scenarios.length-1?"See my result":"Next scenario →"}</button></div>`;
+  screen.querySelectorAll(".choice").forEach(btn => btn.addEventListener("click", () => choose(Number(btn.dataset.choice))));
+  document.getElementById("nextBtn").addEventListener("click", () => {
+    index++;
+    if (index < scenarios.length) renderScenario(); else showResult();
+  });
+  document.getElementById("musicBtn").addEventListener("click", toggleMusic);
+}
+function choose(choiceIndex) {
+  if (answered) return;
+  answered = true;
+  const selected = scenarios[index].choices[choiceIndex];
+  if (selected.good) score++;
+  screen.querySelectorAll(".choice").forEach((btn,i) => {
+    btn.disabled = true;
+    if (scenarios[index].choices[i].good) btn.classList.add("correct");
+    else if (i === choiceIndex) btn.classList.add("incorrect");
+  });
+  const feedback = document.getElementById("feedback");
+  feedback.className = "feedback";
+  feedback.innerHTML = `<strong>${selected.good ? "✓ A thoughtful choice!" : "A chance to reflect"}</strong>${selected.why}`;
+  document.getElementById("nextBtn").style.display = "inline-block";
+  document.querySelector(".progress > div").style.width = ((index+1)/scenarios.length*100)+"%";
+  document.querySelector(".topline span:last-child").innerHTML = `⭐ Score: <b>${score}</b>`;
+}
+function showResult() {
+  const won = score >= 8;
+  stopMusic();
+  screen.innerHTML = `<div class="ending">
+    <div class="sun">${won ? "🏆" : "🌱"}</div>
+    <div class="scene-tag">Journey complete</div>
+    <h2>${won ? "You found your way!" : "Every choice helps you grow"}</h2>
+    <div class="score-big">${score} / ${scenarios.length}</div>
+    <p>${won
+      ? "You reached the winning score! Your choices showed care, honesty, balance, and courage. Keep noticing what gives life meaning."
+      : "You needed 8 points to win this round. That's okay—happiness is something we keep learning about. Think back on the explanations and try again."}</p>
+    <div class="rules"><span class="pill">${won ? "Winner" : "Keep growing"}</span><span class="pill">Winning score: 8</span></div>
+    <button class="primary" id="againBtn">${won ? "Play again ↻" : "Try again ↻"}</button>
+    <p class="music-note">Remember: true happiness is not one perfect answer. It can grow through kindness, connection, learning, balance, and living by your values.</p>
+  </div>`;
+  document.getElementById("againBtn").addEventListener("click", startGame);
+}
+function startMusic() {
+  try {
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContext) return;
+    if (!audioCtx) audioCtx = new AudioContext();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    musicOn = true;
+    const notes = [523.25,659.25,783.99,659.25,587.33,698.46,783.99,698.46,523.25,587.33,659.25,587.33];
+    let n = 0;
+    const playNote = () => {
+      if (!musicOn || !audioCtx) return;
+      const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+      osc.type = "sine"; osc.frequency.value = notes[n % notes.length];
+      gain.gain.setValueAtTime(0.0001,audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.045,audioCtx.currentTime+0.04);
+      gain.gain.exponentialRampToValueAtTime(0.0001,audioCtx.currentTime+0.48);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(); osc.stop(audioCtx.currentTime+0.5);
+      n++;
+    };
+    clearInterval(musicTimer); playNote(); musicTimer = setInterval(playNote,520);
+  } catch(e) { musicOn = false; }
+}
+function stopMusic() { musicOn = false; clearInterval(musicTimer); musicTimer = null; }
+function toggleMusic() {
+  if (musicOn) stopMusic(); else startMusic();
+  const btn = document.getElementById("musicBtn");
+  if (btn) btn.textContent = musicOn ? "♫ Music on" : "♪ Music off";
+}
+document.getElementById("startBtn").addEventListener("click", startGame);
+</script>
+</body>
+</html>
